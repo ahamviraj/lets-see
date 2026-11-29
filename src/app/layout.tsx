@@ -15,6 +15,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
+  ),
   title: "Let's See — What will you do next?",
   description:
     "AI-powered career development platform with calibrated skill diagnostics, role-grounded gap analysis, and time-budgeted weekly roadmaps.",

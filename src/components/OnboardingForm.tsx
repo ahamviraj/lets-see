@@ -1,0 +1,664 @@
+"use client";
+
+import { useState } from "react";
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  Compass,
+  Plus,
+  Sparkles,
+  X,
+} from "lucide-react";
+import type {
+  CuratedRoleId,
+  DemoPersona,
+  RatedSkill,
+  SkillLevel,
+  StudentProfile,
+} from "@/types/career";
+import {
+  COMMON_INTERESTS,
+  CURATED_ROLES,
+  DEMO_PERSONAS,
+  GENERAL_SUGGESTED_SKILLS,
+  YEAR_OPTIONS,
+} from "@/data/roles";
+
+interface OnboardingFormProps {
+  profile: StudentProfile;
+  activePersonaId: string | null;
+  onChange: (next: StudentProfile) => void;
+  onLoadPersona: (persona: DemoPersona) => void;
+  onSubmit: (submitted: StudentProfile) => void;
+}
+
+const SKILL_LEVELS: SkillLevel[] = ["Beginner", "Intermediate", "Advanced"];
+
+export function OnboardingForm({
+  profile,
+  activePersonaId,
+  onChange,
+  onLoadPersona,
+  onSubmit,
+}: OnboardingFormProps) {
+  const [customInterest, setCustomInterest] = useState("");
+  const [customSkill, setCustomSkill] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const suggestedSkills: readonly string[] =
+    profile.targetRoleMode === "curated" && profile.targetRoleId
+      ? CURATED_ROLES[profile.targetRoleId].suggestedSkills
+      : GENERAL_SUGGESTED_SKILLS;
+
+  function toggleInterest(interest: string) {
+    const exists = profile.interests.includes(interest);
+    const nextInterests = exists
+      ? profile.interests.filter((item) => item !== interest)
+      : [...profile.interests, interest];
+    onChange({ ...profile, interests: nextInterests });
+    setError(null);
+  }
+
+  function addCustomInterest() {
+    const cleaned = customInterest.trim();
+    if (!cleaned) return;
+    if (!profile.interests.some((i) => i.toLowerCase() === cleaned.toLowerCase())) {
+      onChange({ ...profile, interests: [...profile.interests, cleaned] });
+    }
+    setCustomInterest("");
+    setError(null);
+  }
+
+  function toggleSuggestedSkill(skillName: string) {
+    const exists = profile.skills.some(
+      (s) => s.name.toLowerCase() === skillName.toLowerCase()
+    );
+    const nextSkills = exists
+      ? profile.skills.filter(
+          (s) => s.name.toLowerCase() !== skillName.toLowerCase()
+        )
+      : [...profile.skills, { name: skillName, level: "Beginner" as SkillLevel }];
+    onChange({ ...profile, skills: nextSkills });
+    setError(null);
+  }
+
+  function addCustomSkill() {
+    const cleaned = customSkill.trim();
+    if (!cleaned) return;
+    if (
+      !profile.skills.some((s) => s.name.toLowerCase() === cleaned.toLowerCase())
+    ) {
+      onChange({
+        ...profile,
+        skills: [...profile.skills, { name: cleaned, level: "Beginner" }],
+      });
+    }
+    setCustomSkill("");
+    setError(null);
+  }
+
+  function updateSkillLevel(skillName: string, level: SkillLevel) {
+    const nextSkills: RatedSkill[] = profile.skills.map((s) =>
+      s.name === skillName ? { ...s, level } : s
+    );
+    onChange({ ...profile, skills: nextSkills });
+  }
+
+  function removeSkill(skillName: string) {
+    onChange({
+      ...profile,
+      skills: profile.skills.filter((s) => s.name !== skillName),
+    });
+  }
+
+  function selectCuratedRole(roleId: CuratedRoleId) {
+    onChange({
+      ...profile,
+      targetRoleMode: "curated",
+      targetRoleId: roleId,
+    });
+    setError(null);
+  }
+
+  function selectNotSure() {
+    onChange({
+      ...profile,
+      targetRoleMode: "not-sure",
+      targetRoleId: undefined,
+    });
+    setError(null);
+  }
+
+  function selectCustomMode(roleText?: string) {
+    onChange({
+      ...profile,
+      targetRoleMode: "custom",
+      targetRoleId: undefined,
+      customRole: roleText ?? profile.customRole ?? "",
+    });
+    setError(null);
+  }
+
+  function handleFormSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!profile.education.trim()) {
+      setError("Please enter your education or background (e.g., B.Tech Computer Science).");
+      return;
+    }
+    if (profile.interests.length === 0) {
+      setError("Pick at least one interest so recommendations stay personalised.");
+      return;
+    }
+    if (profile.targetRoleMode === "custom" && !profile.customRole?.trim()) {
+      setError("Enter a custom target role, or choose one of the curated roles / Not sure.");
+      return;
+    }
+    if (profile.targetRoleMode === "curated" && !profile.targetRoleId) {
+      setError("Select a target role or choose 'Not sure — Help me pick'.");
+      return;
+    }
+    setError(null);
+    onSubmit(profile);
+  }
+
+  const totalHours = profile.hoursPerWeek * profile.timelineWeeks;
+
+  const ctaLabel =
+    profile.targetRoleMode === "not-sure"
+      ? "Discover My Career Paths"
+      : profile.targetRoleMode === "custom"
+      ? "Generate Custom Role Plan"
+      : "Start 5-Q Diagnostic Check";
+
+  return (
+    <form onSubmit={handleFormSubmit} className="space-y-5">
+      {/* Section Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] mb-2">
+            Step 01 · Honest Baseline
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+            Where do you stand today?
+          </h1>
+          <p className="text-sm sm:text-base text-[#4B5563] mt-1">
+            Share your background, time budget, and current skills — or load a 1-click evaluator persona.
+          </p>
+        </div>
+        <div className="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-[#E5DFD3] text-[#0F766E] self-start sm:self-auto">
+          Total Budget: {totalHours} hrs
+        </div>
+      </div>
+
+      {/* 1-Click Evaluator Personas Bar */}
+      <div className="bg-gradient-to-r from-white to-[#FFFBEB] border border-[#E5DFD3] rounded-2xl p-4 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#D97706] flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              One-Click Evaluator Personas (Brief Examples 1–3)
+            </div>
+            <p className="text-xs sm:text-sm text-[#4B5563] mt-0.5">
+              Test how recommendations adapt across different goals, skill levels, and weekly schedules:
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {DEMO_PERSONAS.map((persona) => {
+              const isSelected = activePersonaId === persona.id;
+              return (
+                <button
+                  key={persona.id}
+                  type="button"
+                  onClick={() => {
+                    onLoadPersona(persona);
+                    setError(null);
+                  }}
+                  className={`px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                    isSelected
+                      ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E] shadow-xs"
+                      : "border-[#E5DFD3] bg-white text-[#111827] hover:border-[#D97706]"
+                  }`}
+                >
+                  {persona.badge}. {persona.label.replace(/^\d+\.\s*/, "")}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Onboarding Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Left Card: Profile & Time Budget */}
+        <div className="bg-white border border-[#E5DFD3] rounded-2xl p-5 sm:p-6 shadow-xs space-y-5">
+          <h2 className="text-lg font-extrabold text-[#111827]">
+            1. Profile &amp; Time Budget
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="education-input"
+                className="block text-xs font-bold text-[#111827] mb-1.5"
+              >
+                Education / Degree
+              </label>
+              <input
+                id="education-input"
+                type="text"
+                value={profile.education}
+                onChange={(e) => {
+                  onChange({ ...profile, education: e.target.value });
+                  setError(null);
+                }}
+                placeholder="e.g., B.Tech Computer Science"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F5] text-sm font-medium text-[#111827] focus:outline-none focus:border-[#D97706] focus:bg-white transition-colors"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="year-select"
+                className="block text-xs font-bold text-[#111827] mb-1.5"
+              >
+                Current Year
+              </label>
+              <select
+                id="year-select"
+                value={profile.year}
+                onChange={(e) => onChange({ ...profile, year: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-xl border border-[#E5DFD3] bg-[#FAF8F5] text-sm font-medium text-[#111827] focus:outline-none focus:border-[#D97706] focus:bg-white transition-colors"
+              >
+                {YEAR_OPTIONS.map((yr) => (
+                  <option key={yr} value={yr}>
+                    {yr}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Interests */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-xs font-bold text-[#111827]">
+                Interests ({profile.interests.length} selected)
+              </label>
+              <span className="text-[11px] text-[#6B7280]">Click to toggle</span>
+            </div>
+            <div className="flex flex-wrap gap-2 mb-2.5">
+              {COMMON_INTERESTS.map((interest) => {
+                const selected = profile.interests.includes(interest);
+                return (
+                  <button
+                    key={interest}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => toggleInterest(interest)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                      selected
+                        ? "border-[#0F766E]/40 bg-[#CCFBF1] text-[#0F766E]"
+                        : "border-[#E5DFD3] bg-[#FAF8F5] text-[#374151] hover:border-[#111827]"
+                    }`}
+                  >
+                    {selected && <Check className="w-3 h-3" />}
+                    <span>{interest}</span>
+                  </button>
+                );
+              })}
+
+              {/* Render any custom added interests */}
+              {profile.interests
+                .filter(
+                  (item) =>
+                    !COMMON_INTERESTS.includes(
+                      item as (typeof COMMON_INTERESTS)[number]
+                    )
+                )
+                .map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    aria-pressed={true}
+                    onClick={() => toggleInterest(item)}
+                    className="px-3 py-1.5 rounded-lg border border-[#0F766E]/40 bg-[#CCFBF1] text-[#0F766E] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Check className="w-3 h-3" />
+                    <span>{item}</span>
+                  </button>
+                ))}
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={customInterest}
+                onChange={(e) => setCustomInterest(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCustomInterest();
+                  }
+                }}
+                placeholder="Add another interest (e.g., Robotics, FinTech)"
+                className="flex-1 px-3 py-2 rounded-xl border border-[#E5DFD3] bg-[#FAF8F5] text-xs font-medium text-[#111827] focus:outline-none focus:border-[#0F766E] focus:bg-white"
+              />
+              <button
+                type="button"
+                onClick={addCustomInterest}
+                className="px-3 py-2 rounded-xl border border-[#E5DFD3] bg-white hover:border-[#111827] text-xs font-bold text-[#111827] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Weekly Time & Horizon Sliders */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3]">
+            <div>
+              <div className="flex items-center justify-between text-xs font-bold mb-2">
+                <label htmlFor="hours-slider" className="text-[#111827]">
+                  Weekly Time
+                </label>
+                <span className="font-mono text-[#D97706]">
+                  {profile.hoursPerWeek} hrs/wk
+                </span>
+              </div>
+              <input
+                id="hours-slider"
+                type="range"
+                min={3}
+                max={30}
+                step={1}
+                value={profile.hoursPerWeek}
+                onChange={(e) =>
+                  onChange({
+                    ...profile,
+                    hoursPerWeek: Number(e.target.value),
+                  })
+                }
+                className="w-full accent-[#D97706] cursor-pointer"
+              />
+              <div className="flex justify-between font-mono text-[10px] text-[#6B7280] mt-1">
+                <span>3h</span>
+                <span>15h</span>
+                <span>30h</span>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-xs font-bold mb-2">
+                <label htmlFor="weeks-slider" className="text-[#111827]">
+                  Target Horizon
+                </label>
+                <span className="font-mono text-[#0F766E]">
+                  {profile.timelineWeeks} weeks
+                </span>
+              </div>
+              <input
+                id="weeks-slider"
+                type="range"
+                min={4}
+                max={24}
+                step={1}
+                value={profile.timelineWeeks}
+                onChange={(e) =>
+                  onChange({
+                    ...profile,
+                    timelineWeeks: Number(e.target.value),
+                  })
+                }
+                className="w-full accent-[#0F766E] cursor-pointer"
+              />
+              <div className="flex justify-between font-mono text-[10px] text-[#6B7280] mt-1">
+                <span>4w</span>
+                <span>12w</span>
+                <span>24w</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Card: Target Role & Self-Rated Skills */}
+        <div className="bg-white border border-[#E5DFD3] rounded-2xl p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5">
+          <div className="space-y-4">
+            <h2 className="text-lg font-extrabold text-[#111827]">
+              2. Target Role &amp; Self-Rated Skills
+            </h2>
+
+            {/* Role Selector Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {(Object.keys(CURATED_ROLES) as CuratedRoleId[]).map((roleId) => {
+                const role = CURATED_ROLES[roleId];
+                const isSelected =
+                  profile.targetRoleMode === "curated" &&
+                  profile.targetRoleId === roleId;
+                return (
+                  <button
+                    key={role.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => selectCuratedRole(role.id)}
+                    className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                      isSelected
+                        ? "border-2 border-[#D97706] bg-[#FFFBEB] shadow-xs"
+                        : "border-[#E5DFD3] bg-white hover:border-[#111827]"
+                    }`}
+                  >
+                    <div className="text-sm font-extrabold text-[#111827]">
+                      {role.title}
+                    </div>
+                    <div className="font-mono text-[10.5px] font-bold text-[#0F766E] mt-0.5">
+                      CURATED BANK + 5-Q QUIZ
+                    </div>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                aria-pressed={profile.targetRoleMode === "not-sure"}
+                onClick={selectNotSure}
+                className={`text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                  profile.targetRoleMode === "not-sure"
+                    ? "border-2 border-[#0F766E] bg-[#F0FDFA] shadow-xs"
+                    : "border-dashed border-[#0F766E]/60 bg-[#F0FDFA]/50 hover:border-[#0F766E]"
+                }`}
+              >
+                <div className="text-sm font-extrabold text-[#0F766E] flex items-center gap-1.5">
+                  <Compass className="w-4 h-4" />
+                  <span>Not sure — Help me pick</span>
+                </div>
+                <div className="font-mono text-[10.5px] font-bold text-[#0F766E] mt-0.5">
+                  AI CAREER EXPLORER
+                </div>
+              </button>
+            </div>
+
+            {/* Custom Role Input */}
+            <div className="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3]">
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label
+                  htmlFor="custom-role-input"
+                  className="text-xs font-bold text-[#111827]"
+                >
+                  Or type a custom role
+                </label>
+                {profile.targetRoleMode === "custom" && (
+                  <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">
+                    AI-generated plan, not from our curated bank
+                  </span>
+                )}
+              </div>
+              <input
+                id="custom-role-input"
+                type="text"
+                value={profile.targetRoleMode === "custom" ? profile.customRole ?? "" : ""}
+                onFocus={() => {
+                  if (profile.targetRoleMode !== "custom") {
+                    selectCustomMode("");
+                  }
+                }}
+                onChange={(e) => selectCustomMode(e.target.value)}
+                placeholder="e.g., Backend / Cloud Engineer, Cybersecurity Analyst"
+                className="w-full px-3 py-2 rounded-lg border border-[#E5DFD3] bg-white text-xs sm:text-sm font-medium text-[#111827] focus:outline-none focus:border-[#D97706]"
+              />
+            </div>
+
+            {/* Quick-Toggle Suggested Skill Chips */}
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xs font-bold text-[#111827]">
+                  Quick-add skills you already know
+                </span>
+                <span className="text-[11px] text-[#6B7280]">
+                  Click to add / remove
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 mb-2.5">
+                {suggestedSkills.map((skillName) => {
+                  const active = profile.skills.some(
+                    (s) => s.name.toLowerCase() === skillName.toLowerCase()
+                  );
+                  return (
+                    <button
+                      key={skillName}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleSuggestedSkill(skillName)}
+                      className={`px-2.5 py-1 rounded-lg border text-xs font-bold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                        active
+                          ? "border-[#D97706] bg-[#FEF3C7] text-[#92400E]"
+                          : "border-[#E5DFD3] bg-[#FAF8F5] text-[#374151] hover:border-[#111827]"
+                      }`}
+                    >
+                      {active ? (
+                        <Check className="w-3 h-3" />
+                      ) : (
+                        <Plus className="w-3 h-3 text-[#6B7280]" />
+                      )}
+                      <span>{skillName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex gap-2 mb-3">
+                <input
+                  type="text"
+                  value={customSkill}
+                  onChange={(e) => setCustomSkill(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomSkill();
+                    }
+                  }}
+                  placeholder="Add custom skill (e.g., Docker, Figma, C++)"
+                  className="flex-1 px-3 py-2 rounded-xl border border-[#E5DFD3] bg-[#FAF8F5] text-xs font-medium text-[#111827] focus:outline-none focus:border-[#D97706] focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomSkill}
+                  className="px-3 py-2 rounded-xl border border-[#E5DFD3] bg-white hover:border-[#111827] text-xs font-bold text-[#111827] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add</span>
+                </button>
+              </div>
+
+              {/* Selected Skills with 3-Level Segmented Buttons */}
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {profile.skills.length === 0 ? (
+                  <p className="text-xs text-[#6B7280] italic py-2">
+                    No skills selected yet — total beginners are welcome! Click any chip above or submit directly.
+                  </p>
+                ) : (
+                  profile.skills.map((skill) => (
+                    <div
+                      key={skill.name}
+                      className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3]"
+                    >
+                      <span className="text-xs sm:text-sm font-bold text-[#111827]">
+                        {skill.name}
+                      </span>
+
+                      <div className="flex items-center gap-1.5">
+                        <div
+                          role="group"
+                          aria-label={`${skill.name} proficiency level`}
+                          className="inline-flex rounded-lg border border-[#E5DFD3] bg-white p-0.5"
+                        >
+                          {SKILL_LEVELS.map((lvl) => {
+                            const selected = skill.level === lvl;
+                            return (
+                              <button
+                                key={lvl}
+                                type="button"
+                                onClick={() => updateSkillLevel(skill.name, lvl)}
+                                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                                  selected
+                                    ? lvl === "Advanced"
+                                      ? "bg-[#0F766E] text-white"
+                                      : lvl === "Intermediate"
+                                      ? "bg-[#D97706] text-white"
+                                      : "bg-[#111827] text-white"
+                                    : "text-[#6B7280] hover:text-[#111827]"
+                                }`}
+                              >
+                                {lvl}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => removeSkill(skill.name)}
+                          aria-label={`Remove ${skill.name}`}
+                          className="p-1 text-[#6B7280] hover:text-[#B91C1C] cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Error + Submit Footer */}
+          <div className="pt-3 border-t border-[#F3EFE6] space-y-3">
+            {error && (
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FEE2E2] border border-[#FECACA] text-xs font-semibold text-[#B91C1C]">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span className="text-xs text-[#4B5563]">
+                {profile.targetRoleMode === "not-sure"
+                  ? "Next: AI ranks 3 best-fit tech career paths for you"
+                  : profile.targetRoleMode === "custom"
+                  ? "Next: Custom AI skill gap + roadmap (quiz skipped)"
+                  : "Next: 5-question micro-diagnostic calibrates your level"}
+              </span>
+
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-extrabold shadow-xs transition-colors cursor-pointer"
+              >
+                <span>{ctaLabel}</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}
