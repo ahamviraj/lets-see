@@ -2,8 +2,15 @@
 
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import { ChevronDown, Download, RotateCcw, Sparkles } from "lucide-react";
-import type { DemoPersona, JourneyStage } from "@/types/career";
+import {
+  ChevronDown,
+  Download,
+  LayoutDashboard,
+  LogIn,
+  RotateCcw,
+  Sparkles,
+} from "lucide-react";
+import type { AuthUserProfile, DemoPersona, JourneyStage } from "@/types/career";
 import { DEMO_PERSONAS } from "@/data/roles";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
@@ -11,8 +18,12 @@ interface NavbarProps {
   activeStage: JourneyStage;
   unlockedStage: JourneyStage;
   onSelectStage: (stage: JourneyStage) => void;
+  showDashboard: boolean;
+  onSelectDashboard: () => void;
   onGoHome: () => void;
   onGoAbout: () => void;
+  user: AuthUserProfile | null;
+  onOpenAuth: () => void;
   activePersonaId: string | null;
   onLoadPersona: (persona: DemoPersona) => void;
   onExportJson: () => void;
@@ -30,8 +41,12 @@ export function Navbar({
   activeStage,
   unlockedStage,
   onSelectStage,
+  showDashboard,
+  onSelectDashboard,
   onGoHome,
   onGoAbout,
+  user,
+  onOpenAuth,
   activePersonaId,
   onLoadPersona,
   onExportJson,
@@ -79,13 +94,27 @@ export function Navbar({
           </div>
         </button>
 
-        {/* Pinned 3-Question Stepper */}
+        {/* Pinned Dashboard + 3-Question Stepper */}
         <nav
           aria-label="Career journey progress"
-          className="order-3 lg:order-2 w-full lg:w-auto grid grid-cols-3 lg:flex items-center gap-1.5 sm:gap-2"
+          className="order-3 lg:order-2 w-full lg:w-auto grid grid-cols-4 lg:flex items-center gap-1.5 sm:gap-2"
         >
+          <button
+            type="button"
+            onClick={onSelectDashboard}
+            className={`flex items-center justify-center lg:justify-start gap-1.5 px-2 lg:px-2.5 2xl:px-3 py-1.5 rounded-full border text-xs 2xl:text-sm font-bold transition-all cursor-pointer ${
+              showDashboard
+                ? "border-brand bg-brand-soft text-brand-ink shadow-xs"
+                : "border-subtle bg-surface text-ink-2 hover:border-ink hover:text-ink"
+            }`}
+          >
+            <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />
+            <span className="sm:hidden truncate">Dash</span>
+            <span className="hidden sm:inline whitespace-nowrap">Dashboard</span>
+          </button>
+
           {STEPS.map(({ stage, label, shortLabel }) => {
-            const isActive = activeStage === stage;
+            const isActive = !showDashboard && activeStage === stage;
             const isDone =
               stage < activeStage || (stage < unlockedStage && !isActive);
             const isUnlocked = stage <= unlockedStage;
@@ -155,8 +184,34 @@ export function Navbar({
           </div>
         </div>
 
-        {/* Right Actions: Persistent Demo Personas + Export + Reset */}
+        {/* Right Actions: Account + Demo Personas + Export + Reset */}
         <div className="order-2 lg:order-4 flex items-center gap-1.5 sm:gap-2">
+          {user ? (
+            <button
+              type="button"
+              onClick={onSelectDashboard}
+              title={`Signed in as ${user.email}`}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-progress-border bg-progress-soft text-progress-ink text-xs font-extrabold cursor-pointer"
+            >
+              <span className="w-4 h-4 rounded-full bg-progress text-on-progress text-[10px] font-bold inline-flex items-center justify-center">
+                {user.displayName.charAt(0).toUpperCase()}
+              </span>
+              <span className="hidden sm:inline max-w-[72px] truncate">
+                {user.displayName.split(" ")[0]}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              title="Sign in to sync your roadmap across devices"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-subtle bg-surface hover:border-brand text-xs font-bold text-ink transition-colors cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5 text-brand" />
+              <span className="hidden sm:inline">Sign In</span>
+            </button>
+          )}
+
           <div className="relative" ref={menuRef}>
             <button
               type="button"

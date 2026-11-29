@@ -52,6 +52,14 @@
 - [x] Test Floating AI Companion fallback + live Gemini call + workspace handoff CTA
 - [x] Commit & push all Phase 2 changes to `origin/main` and confirm Vercel production deploy
 
+### Step F — Supabase Cloud Auth & Personalized User Dashboard (`✅ Built`)
+- [x] Generate 2 new UI/UX inspiration mockups (`07_auth_and_account_switcher.png`, `08_personalized_user_dashboard.png`) in `../UI/UX_inspiration/`
+- [x] Create `supabase/schema.sql` (`user_workspaces` table + RLS policies) & `src/lib/supabase.ts` (`fetchCloudWorkspace`, `saveCloudWorkspace`)
+- [x] Build `AuthModal.tsx` (Email/Password Sign In & Sign Up + frictionless `"Continue as Guest"` bypass)
+- [x] Build `UserDashboard.tsx` (Personalized Welcome card, Live Readiness ring, Task/Hours KPIs, Tomorrow's Focus, Skill Snapshot, Cloud Sync status)
+- [x] Wire Dashboard tab + Sign-In account pill into `Navbar.tsx` and `page.tsx` with debounced cloud auto-sync
+- [ ] **Manual Setup (Viraj):** Paste `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` + Vercel Env Vars and run `supabase/schema.sql` in Supabase SQL Editor
+
 ---
 
 ## Phase 3: Mandatory Submission Sprint (`6:00 PM – 8:15 PM IST`)

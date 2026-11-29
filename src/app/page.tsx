@@ -1,9 +1,11 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
+import { LogIn } from "lucide-react";
 import type {
   AdjustPlanResponse,
+  AuthUserProfile,
   CareerPlanResponse,
   CompanionActionType,
   CuratedRoleId,
@@ -32,7 +34,15 @@ import { ResumeBanner } from "@/components/ResumeBanner";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { FloatingAICompanion } from "@/components/FloatingAICompanion";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import { AuthModal } from "@/components/AuthModal";
+import { UserDashboard } from "@/components/UserDashboard";
 import { DEMO_PERSONAS, getProfileRoleLabel } from "@/data/roles";
+import {
+  fetchCloudWorkspace,
+  getSupabaseBrowserClient,
+  saveCloudWorkspace,
+} from "@/lib/supabase";
+import { applyTheme, isValidThemeId, useAppTheme } from "@/lib/theme";
 
 // Upgraded to v4 to avoid stale v3 shape (view field added)
 const STORAGE_KEY = "lets-see:workspace:v4";
@@ -156,10 +166,103 @@ export default function Home() {
   const [exploreError, setExploreError] = useState<string | null>(null);
   const [planLoading, setPlanLoading] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authUser, setAuthUser] = useState<AuthUserProfile | null>(null);
+  const [showDashboard, setShowDashboard] = useState(false);
+  const [cloudSyncedAt, setCloudSyncedAt] = useState<string | null>(null);
+  const [cloudSyncing, setCloudSyncing] = useState(false);
+
+  const { theme } = useAppTheme();
 
   const stageSectionRef = useRef<HTMLDivElement>(null);
   const gapSectionRef = useRef<HTMLDivElement>(null);
   const roadmapSectionRef = useRef<HTMLDivElement>(null);
+
+  // Sync auth session & load/hydrate cloud workspace when signed in
+  useEffect(() => {
+    const client = getSupabaseBrowserClient();
+    if (!client) return;
+
+    let active = true;
+
+    async function hydrateUserSession(rawUser: {
+      id: string;
+      email?: string | null;
+      user_metadata?: Record<string, unknown>;
+    }) {
+      const metaName =
+        typeof rawUser.user_metadata?.display_name === "string"
+          ? rawUser.user_metadata.display_name
+          : "";
+      const nextUser: AuthUserProfile = {
+        id: rawUser.id,
+        email: rawUser.email ?? "",
+        displayName: metaName || rawUser.email?.split("@")[0] || "Student",
+      };
+      if (!active) return;
+      setAuthUser(nextUser);
+
+      const row = await fetchCloudWorkspace(rawUser.id);
+      if (!active) return;
+      if (row && row.workspace && typeof row.workspace === "object") {
+        const remote = row.workspace as Partial<PersistedWorkspace>;
+        if (remote.profile) {
+          const current = getWorkspaceSnapshot();
+          writeWorkspace({
+            ...current,
+            ...remote,
+            view: current.view,
+          });
+        }
+        if (isValidThemeId(row.active_theme)) {
+          applyTheme(row.active_theme);
+        }
+        setCloudSyncedAt(row.updated_at);
+      }
+    }
+
+    void client.auth.getSession().then(({ data }) => {
+      if (data.session?.user) {
+        void hydrateUserSession(data.session.user);
+      }
+    });
+
+    const { data: sub } = client.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      if (session?.user) {
+        void hydrateUserSession(session.user);
+      } else {
+        setAuthUser(null);
+        setCloudSyncedAt(null);
+      }
+    });
+
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Debounced background sync to Supabase Postgres whenever signed-in workspace changes
+  useEffect(() => {
+    if (!authUser) return;
+    const timer = setTimeout(() => {
+      setCloudSyncing(true);
+      void saveCloudWorkspace({
+        userId: authUser.id,
+        displayName: authUser.displayName,
+        workspace: workspace as unknown as Record<string, unknown>,
+        activeTheme: theme,
+      }).then((ok) => {
+        setCloudSyncing(false);
+        if (ok) {
+          setCloudSyncedAt(new Date().toISOString());
+        }
+      });
+    }, 1000);
+
+    return () => clearTimeout(timer);
+  }, [authUser, workspace, theme]);
 
   const {
     view,
@@ -525,11 +628,28 @@ export default function Home() {
     });
   }
 
+  async function handleSignOut() {
+    const client = getSupabaseBrowserClient();
+    if (client) {
+      await client.auth.signOut();
+    }
+    setAuthUser(null);
+    setCloudSyncedAt(null);
+  }
+
+  function handleAuthSuccess(user: AuthUserProfile) {
+    setAuthUser(user);
+    setShowDashboard(true);
+    updateWorkspace({ view: "workspace" });
+  }
+
   function handleExpandProfile() {
+    setShowDashboard(false);
     updateWorkspace({ isProfileCollapsed: false, activeStage: 1 });
   }
 
   function handleSelectStage(stage: JourneyStage) {
+    setShowDashboard(false);
     if (stage === 1) {
       updateWorkspace({ activeStage: 1, isProfileCollapsed: false });
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -612,6 +732,14 @@ export default function Home() {
     />
   );
 
+  const authModal = (
+    <AuthModal
+      open={authModalOpen}
+      onClose={() => setAuthModalOpen(false)}
+      onAuthSuccess={handleAuthSuccess}
+    />
+  );
+
   // ── LANDING VIEW ──
   if (view === "landing") {
     return (
@@ -675,7 +803,7 @@ export default function Home() {
               ))}
             </nav>
 
-            {/* Right Cluster: Theme Dropdown + About right beside Start button */}
+            {/* Right Cluster: Theme Dropdown + About + Account + Start button */}
             <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
               <ThemeSwitcher compact />
               <a
@@ -684,6 +812,30 @@ export default function Home() {
               >
                 About
               </a>
+              {authUser ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowDashboard(true);
+                    updateWorkspace({ view: "workspace" });
+                  }}
+                  className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-progress-border bg-progress-soft text-progress-ink text-xs font-extrabold cursor-pointer"
+                >
+                  <span className="w-4 h-4 rounded-full bg-progress text-on-progress text-[10px] font-bold inline-flex items-center justify-center">
+                    {authUser.displayName.charAt(0).toUpperCase()}
+                  </span>
+                  <span>Dashboard</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-subtle hover:border-brand bg-surface text-xs font-bold text-ink transition-colors cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5 text-brand" />
+                  <span>Sign In</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={handleStartPlan}
@@ -713,6 +865,7 @@ export default function Home() {
         <LandingFooter />
         <ScrollToTopButton />
         {companionWidget}
+        {authModal}
       </div>
     );
   }
@@ -724,17 +877,44 @@ export default function Home() {
         activeStage={activeStage}
         unlockedStage={unlockedStage}
         onSelectStage={handleSelectStage}
+        showDashboard={showDashboard}
+        onSelectDashboard={() => setShowDashboard(true)}
         onGoHome={handleGoHome}
         onGoAbout={handleGoAbout}
+        user={authUser}
+        onOpenAuth={() => setAuthModalOpen(true)}
         activePersonaId={activePersonaId}
-        onLoadPersona={handleLoadPersona}
+        onLoadPersona={(persona) => {
+          setShowDashboard(false);
+          handleLoadPersona(persona);
+        }}
         onExportJson={handleExportJson}
         onReset={handleReset}
         canExport={Boolean(profile.education.trim())}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
-        {!isProfileCollapsed ? (
+        {showDashboard ? (
+          <UserDashboard
+            user={authUser}
+            cloudSyncedAt={cloudSyncedAt}
+            cloudSyncing={cloudSyncing}
+            profile={profile}
+            plan={plan}
+            calibration={calibration}
+            completedTaskIds={completedTaskIds}
+            liveReadinessPct={liveReadinessPct}
+            onOpenAuth={() => setAuthModalOpen(true)}
+            onSignOut={() => void handleSignOut()}
+            onGoToStage={handleSelectStage}
+            onEditProfile={handleExpandProfile}
+            onLoadPersona={(persona) => {
+              setShowDashboard(false);
+              handleLoadPersona(persona);
+            }}
+            onExportJson={handleExportJson}
+          />
+        ) : !isProfileCollapsed ? (
           <div className="animate-fade-up">
             <OnboardingForm
               profile={profile}
@@ -816,6 +996,7 @@ export default function Home() {
         )}
       </main>
       {companionWidget}
+      {authModal}
     </div>
   );
 }

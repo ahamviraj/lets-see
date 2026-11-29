@@ -204,3 +204,9 @@ export interface CompanionCardResponse {
   source: "gemini" | "fallback" | "cache" | "preset";
   modelUsed?: string;
 }
+
+export interface AuthUserProfile {
+  id: string;
+  email: string;
+  displayName: string;
+}
