@@ -29,7 +29,7 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
             aria-label={`Switch to ${t.name} theme`}
             aria-pressed={isActive}
             className={`group inline-flex items-center gap-1.5 rounded-full transition-all cursor-pointer ${
-              compact ? "p-1 sm:px-2 sm:py-1" : "p-1.5 sm:px-2.5 sm:py-1"
+              compact ? "p-1" : "p-1.5 sm:px-2.5 sm:py-1"
             } ${
               isActive
                 ? "bg-surface text-ink shadow-xs ring-1 ring-brand"

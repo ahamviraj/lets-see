@@ -51,7 +51,7 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 bg-header backdrop-blur-md border-b border-subtle">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
         {/* Brand Lockup */}
         <button
           type="button"
@@ -108,7 +108,7 @@ export function Navbar({
                 type="button"
                 disabled={!isUnlocked}
                 onClick={() => isUnlocked && onSelectStage(stage)}
-                className={`flex items-center justify-center lg:justify-start gap-1.5 px-2 lg:px-2.5 xl:px-3.5 py-1.5 rounded-full border text-xs xl:text-sm font-bold transition-all ${pillStyle}`}
+                className={`flex items-center justify-center lg:justify-start gap-1.5 px-2 lg:px-2.5 2xl:px-3.5 py-1.5 rounded-full border text-xs 2xl:text-sm font-bold transition-all ${pillStyle}`}
               >
                 <span
                   className={`font-mono text-[10px] sm:text-[11px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full inline-flex items-center justify-center shrink-0 ${badgeStyle}`}
@@ -140,8 +140,8 @@ export function Navbar({
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-subtle bg-surface hover:border-brand text-xs sm:text-sm font-bold text-ink transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-brand" />
-              <span className="xl:hidden">Personas</span>
-              <span className="hidden xl:inline">Demo Personas</span>
+              <span className="2xl:hidden">Personas</span>
+              <span className="hidden 2xl:inline">Demo Personas</span>
               <ChevronDown className="w-3.5 h-3.5 text-ink-muted" />
             </button>
 
