@@ -1,14 +1,23 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
-import { ArrowRight, CheckCircle2, Compass, Sparkles } from "lucide-react";
-import type { DemoPersona, JourneyStage, StudentProfile } from "@/types/career";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import type {
+  DemoPersona,
+  ExploreResponse,
+  ExploreRoleRecommendation,
+  JourneyStage,
+  QuizCalibrationSummary,
+  StudentProfile,
+} from "@/types/career";
 import { getProfileRoleLabel } from "@/data/roles";
 import { Navbar } from "@/components/Navbar";
 import { OnboardingForm } from "@/components/OnboardingForm";
 import { ProfilePill } from "@/components/ProfilePill";
+import { CareerExplorer } from "@/components/CareerExplorer";
+import { MicroQuiz } from "@/components/MicroQuiz";
 
-const STORAGE_KEY = "lets-see:workspace:v1";
+const STORAGE_KEY = "lets-see:workspace:v2";
 const WORKSPACE_EVENT = "lets-see:workspace-change";
 
 const DEFAULT_PROFILE: StudentProfile = {
@@ -29,6 +38,9 @@ interface PersistedWorkspace {
   activePersonaId: string | null;
   activeStage: JourneyStage;
   unlockedStage: JourneyStage;
+  exploreData: ExploreResponse | null;
+  calibration: QuizCalibrationSummary | null;
+  readyForAnalysis: boolean;
 }
 
 const DEFAULT_WORKSPACE: PersistedWorkspace = {
@@ -37,6 +49,9 @@ const DEFAULT_WORKSPACE: PersistedWorkspace = {
   activePersonaId: null,
   activeStage: 1,
   unlockedStage: 1,
+  exploreData: null,
+  calibration: null,
+  readyForAnalysis: false,
 };
 
 let cachedRaw: string | null = null;
@@ -60,6 +75,9 @@ function getWorkspaceSnapshot(): PersistedWorkspace {
       activePersonaId: parsed.activePersonaId ?? null,
       activeStage: parsed.activeStage ?? 1,
       unlockedStage: parsed.unlockedStage ?? 1,
+      exploreData: parsed.exploreData ?? null,
+      calibration: parsed.calibration ?? null,
+      readyForAnalysis: parsed.readyForAnalysis ?? false,
     };
     return cachedParsed;
   } catch {
@@ -102,6 +120,9 @@ export default function Home() {
     getServerWorkspaceSnapshot
   );
 
+  const [exploreLoading, setExploreLoading] = useState(false);
+  const [exploreError, setExploreError] = useState<string | null>(null);
+
   const stageSectionRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -110,10 +131,55 @@ export default function Home() {
     activePersonaId,
     activeStage,
     unlockedStage,
+    exploreData,
+    calibration,
+    readyForAnalysis,
   } = workspace;
 
   function updateWorkspace(patch: Partial<PersistedWorkspace>) {
     writeWorkspace({ ...workspace, ...patch });
+  }
+
+  function scrollToStageSection() {
+    setTimeout(() => {
+      stageSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 60);
+  }
+
+  async function runCareerExplore(targetProfile: StudentProfile) {
+    setExploreLoading(true);
+    setExploreError(null);
+    try {
+      const res = await fetch("/api/explore", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          education: targetProfile.education,
+          year: targetProfile.year,
+          interests: targetProfile.interests,
+          skills: targetProfile.skills,
+          hoursPerWeek: targetProfile.hoursPerWeek,
+          timelineWeeks: targetProfile.timelineWeeks,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`Explore request failed (${res.status})`);
+      }
+      const data = (await res.json()) as ExploreResponse;
+      writeWorkspace({
+        ...getWorkspaceSnapshot(),
+        exploreData: data,
+      });
+    } catch (err) {
+      setExploreError(
+        err instanceof Error ? err.message : "Failed to load career recommendations"
+      );
+    } finally {
+      setExploreLoading(false);
+    }
   }
 
   function handleProfileChange(next: StudentProfile) {
@@ -121,28 +187,86 @@ export default function Home() {
   }
 
   function handleLoadPersona(persona: DemoPersona) {
+    setExploreError(null);
+    setExploreLoading(false);
     writeWorkspace({
       profile: persona.profile,
       activePersonaId: persona.id,
       isProfileCollapsed: false,
       activeStage: 1,
       unlockedStage: 1,
+      exploreData: null,
+      calibration: null,
+      readyForAnalysis: false,
     });
   }
 
   function handleSubmitOnboarding(submitted: StudentProfile) {
-    updateWorkspace({
+    const isCustom = submitted.targetRoleMode === "custom";
+    const isNotSure = submitted.targetRoleMode === "not-sure";
+
+    writeWorkspace({
       profile: submitted,
       isProfileCollapsed: true,
-      unlockedStage: unlockedStage < 2 ? 2 : unlockedStage,
-      activeStage: 1,
+      activePersonaId: workspace.activePersonaId,
+      activeStage: isCustom ? 2 : 1,
+      unlockedStage: isCustom ? 2 : 1,
+      exploreData: isNotSure ? workspace.exploreData : null,
+      calibration: null,
+      readyForAnalysis: isCustom,
     });
-    setTimeout(() => {
-      stageSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
-    }, 60);
+
+    if (isNotSure) {
+      void runCareerExplore(submitted);
+    }
+    scrollToStageSection();
+  }
+
+  function handleSelectExploredRole(rec: ExploreRoleRecommendation) {
+    const isCustom = rec.roleId === "custom";
+    const nextProfile: StudentProfile =
+      rec.roleId === "custom"
+        ? {
+            ...profile,
+            targetRoleMode: "custom",
+            targetRoleId: undefined,
+            customRole: rec.title,
+          }
+        : {
+            ...profile,
+            targetRoleMode: "curated",
+            targetRoleId: rec.roleId,
+            customRole: "",
+          };
+
+    writeWorkspace({
+      ...workspace,
+      profile: nextProfile,
+      isProfileCollapsed: true,
+      activeStage: isCustom ? 2 : 1,
+      unlockedStage: isCustom ? 2 : 1,
+      calibration: null,
+      readyForAnalysis: isCustom,
+    });
+    scrollToStageSection();
+  }
+
+  function handleCompleteCalibration(summary: QuizCalibrationSummary) {
+    writeWorkspace({
+      ...workspace,
+      calibration: summary,
+    });
+  }
+
+  function handleProceedToAnalysis(summary: QuizCalibrationSummary) {
+    writeWorkspace({
+      ...workspace,
+      calibration: summary,
+      activeStage: 2,
+      unlockedStage: unlockedStage < 2 ? 2 : unlockedStage,
+      readyForAnalysis: true,
+    });
+    scrollToStageSection();
   }
 
   function handleExpandProfile() {
@@ -155,10 +279,7 @@ export default function Home() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       updateWorkspace({ activeStage: stage, isProfileCollapsed: true });
-      stageSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      scrollToStageSection();
     }
   }
 
@@ -170,6 +291,8 @@ export default function Home() {
             exportedAt: new Date().toISOString(),
             product: "Let's See",
             profile,
+            exploreData,
+            calibration,
           },
           null,
           2
@@ -180,12 +303,14 @@ export default function Home() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "lets-see-profile.json";
+    a.download = "lets-see-workspace.json";
     a.click();
     URL.revokeObjectURL(url);
   }
 
   function handleReset() {
+    setExploreLoading(false);
+    setExploreError(null);
     cachedRaw = null;
     cachedParsed = DEFAULT_WORKSPACE;
     try {
@@ -195,13 +320,6 @@ export default function Home() {
       // ignore
     }
   }
-
-  const nextActionHint =
-    profile.targetRoleMode === "not-sure"
-      ? `Next step ready: AI Career Discovery (/api/explore) will rank 2–3 matching paths for ${profile.education} (${profile.year}).`
-      : profile.targetRoleMode === "custom"
-      ? `Next step ready: Custom Role Gap & Roadmap (/api/plan) for "${getProfileRoleLabel(profile)}" (quiz skipped transparently).`
-      : `Next step ready: 5-Question Micro-Diagnostic Quiz for ${getProfileRoleLabel(profile)} to calibrate your self-rated skills.`;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
@@ -229,37 +347,82 @@ export default function Home() {
           <>
             <ProfilePill profile={profile} onEdit={handleExpandProfile} />
 
-            {/* Handoff Surface for Next Build Steps (Steps 2-8) */}
-            <div
-              ref={stageSectionRef}
-              className="bg-white border border-[#E5DFD3] rounded-2xl p-6 shadow-xs"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-[#CCFBF1] text-[#0F766E]">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Step 1 Complete · Profile Saved</span>
-                  </div>
-                  <h2 className="text-xl font-extrabold text-[#111827] flex items-center gap-2">
-                    {profile.targetRoleMode === "not-sure" ? (
-                      <Compass className="w-5 h-5 text-[#0F766E]" />
-                    ) : (
-                      <Sparkles className="w-5 h-5 text-[#D97706]" />
-                    )}
-                    <span>{getProfileRoleLabel(profile)}</span>
-                  </h2>
-                  <p className="text-sm text-[#4B5563]">{nextActionHint}</p>
-                </div>
+            <div ref={stageSectionRef} className="space-y-6">
+              {/* Step 2: Career Explorer when "Not sure" */}
+              {profile.targetRoleMode === "not-sure" && (
+                <CareerExplorer
+                  loading={exploreLoading}
+                  data={exploreData}
+                  error={exploreError}
+                  hoursPerWeek={profile.hoursPerWeek}
+                  onRetry={() => void runCareerExplore(profile)}
+                  onSelectRole={handleSelectExploredRole}
+                />
+              )}
 
-                <button
-                  type="button"
-                  onClick={handleExpandProfile}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-xs sm:text-sm font-bold shrink-0 cursor-pointer"
-                >
-                  <span>Edit Inputs</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
+              {/* Step 3: Micro-Diagnostic Quiz when curated role selected and not yet finalized into Stage 2 */}
+              {profile.targetRoleMode === "curated" &&
+                profile.targetRoleId &&
+                !readyForAnalysis && (
+                  <MicroQuiz
+                    key={profile.targetRoleId}
+                    roleId={profile.targetRoleId}
+                    selfSkills={profile.skills}
+                    existingCalibration={calibration}
+                    onCompleteCalibration={handleCompleteCalibration}
+                    onProceedToAnalysis={handleProceedToAnalysis}
+                  />
+                )}
+
+              {/* Stage 2 Handoff Surface (ready for Step 4-8 /api/plan) */}
+              {readyForAnalysis && (
+                <div className="bg-white border border-[#E5DFD3] rounded-2xl p-6 shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1.5">
+                      <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-[#CCFBF1] text-[#0F766E]">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>
+                          {profile.targetRoleMode === "custom"
+                            ? "AI-generated plan, not from our curated bank · Quiz skipped"
+                            : calibration?.skipped
+                            ? "Steps 1–3 Ready · Using Self-Rated Baseline"
+                            : `Steps 1–3 Complete · Calibrated (${calibration?.totalCorrect ?? 0}/${calibration?.totalQuestions ?? 5})`}
+                        </span>
+                      </div>
+                      <h2 className="text-xl font-extrabold text-[#111827] flex items-center gap-2">
+                        <Sparkles className="w-5 h-5 text-[#D97706]" />
+                        <span>Target: {getProfileRoleLabel(profile)}</span>
+                      </h2>
+                      <p className="text-sm text-[#4B5563]">
+                        {calibration?.overallWhy ||
+                          `Ready to generate skill gaps, weekly roadmap (${profile.hoursPerWeek} hrs/wk × ${profile.timelineWeeks} wks), and projects via /api/plan.`}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 shrink-0">
+                      {profile.targetRoleMode === "curated" && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateWorkspace({ readyForAnalysis: false, activeStage: 1 })
+                          }
+                          className="px-3.5 py-2.5 rounded-xl border border-[#E5DFD3] bg-white hover:border-[#111827] text-xs font-bold text-[#111827] cursor-pointer"
+                        >
+                          Review Quiz
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleExpandProfile}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-xs sm:text-sm font-bold cursor-pointer"
+                      >
+                        <span>Edit Profile</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </>
         )}

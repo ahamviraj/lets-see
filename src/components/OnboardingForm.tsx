@@ -186,7 +186,7 @@ export function OnboardingForm({
             Share your background, time budget, and current skills — or load a 1-click evaluator persona.
           </p>
         </div>
-        <div className="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-[#E5DFD3] text-[#0F766E] self-start sm:self-auto">
+        <div className="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-[#E5DFD3] text-[#0F766E] self-start sm:self-auto whitespace-nowrap shrink-0">
           Total Budget: {totalHours} hrs
         </div>
       </div>
