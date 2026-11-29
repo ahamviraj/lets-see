@@ -54,21 +54,18 @@ export function HowItWorks() {
 
         {/* 3-step strip */}
         <div className="grid sm:grid-cols-3 gap-6 relative">
-          {/* Connecting arrow lines (desktop only) */}
-          <div
-            aria-hidden
-            className="hidden sm:block absolute top-[46px] left-[calc(33.333%-1rem)] right-[calc(33.333%-1rem)] h-px border-t-2 border-dashed border-[#E5DFD3]"
-          />
-
           {STEPS.map(({ num, icon: Icon, color, label, description }, idx) => (
             <div key={num} className="relative flex flex-col items-center text-center sm:items-start sm:text-left gap-4">
-              {/* Step icon */}
-              <div className="flex items-center gap-3">
+              {/* Step icon + connector arrow (between steps, desktop only) */}
+              <div className="flex items-center gap-3 w-full">
                 <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${color}`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 {idx < STEPS.length - 1 && (
-                  <ArrowRight className="hidden sm:block w-4 h-4 text-[#D1D5DB] absolute -right-5 top-4" />
+                  <div className="hidden sm:flex flex-1 items-center gap-1 ml-2">
+                    <div className="flex-1 border-t-2 border-dashed border-[#E5DFD3]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-[#D1D5DB] shrink-0" />
+                  </div>
                 )}
               </div>
 
