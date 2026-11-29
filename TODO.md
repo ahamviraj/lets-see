@@ -73,8 +73,8 @@
 - [x] Record 3–4 min demo video via Windows 11 Snipping Tool + sync/add voiceover
 - [x] Upload demo video to Google Drive → set permissions to **"Anyone with the link"** → test opening in Incognito
 - [ ] Paste Google Drive link at top of `README.md` and push final commit
-- [ ] Run final Pre-Submission Audit (`PLAN.md` Section 8):
+- [x] Run final Pre-Submission Audit (`PLAN.md` Section 8):
   - [x] Confirm GitHub repo is **PUBLIC** in Incognito
-  - [ ] Confirm zero secrets/API keys anywhere in files or git history
+  - [x] Confirm zero secrets/API keys anywhere in files or git history
   - [x] Confirm Vercel URL works in Incognito & mobile
   - [ ] Submit GitHub link on **Unstop** before **8:15 PM**, then re-open submission to confirm!
