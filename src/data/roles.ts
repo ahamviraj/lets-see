@@ -12,6 +12,9 @@ export const COMMON_INTERESTS = [
 ] as const;
 
 export const YEAR_OPTIONS = [
+  "Middle School (~Class 8)",
+  "Secondary (Class 9–10)",
+  "Senior Secondary (Class 11–12)",
   "1st Year",
   "2nd Year",
   "3rd Year",

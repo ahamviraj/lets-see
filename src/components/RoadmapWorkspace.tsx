@@ -99,32 +99,32 @@ export function RoadmapWorkspace({
       <div
         className={`rounded-2xl p-5 space-y-4 ${
           isMobileDrawer
-            ? "bg-white"
-            : "bg-[#FFFBEB] border-2 border-[#D97706] shadow-xs"
+            ? "bg-surface"
+            : "bg-brand-soft/65 border-2 border-brand shadow-xs"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-base font-extrabold text-[#111827] flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-[#D97706]" />
+          <h3 className="text-base font-extrabold text-ink flex items-center gap-1.5">
+            <Zap className="w-4 h-4 text-brand" />
             <span>Adjust My Plan</span>
           </h3>
           {isMobileDrawer ? (
             <button
               type="button"
               onClick={() => setMobileSheetOpen(false)}
-              className="p-1.5 rounded-lg border border-[#E5DFD3] text-[#111827]"
+              className="p-1.5 rounded-lg border border-subtle text-ink"
               aria-label="Close Adjust My Plan drawer"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">
+            <span className="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-brand-soft text-brand-ink border border-brand-border">
               ADAPTIVE
             </span>
           )}
         </div>
 
-        <p className="text-xs text-[#78350F] leading-relaxed">
+        <p className="text-xs text-ink-2 leading-relaxed">
           Schedule changed or missed a week? Re-balance remaining tasks while keeping your {completedCount} completed checkmarks.
         </p>
 
@@ -137,10 +137,11 @@ export function RoadmapWorkspace({
               void submitAdjustment({
                 missed: 2,
                 hours: newHoursPerWeek,
-                noteText: "I missed two weeks — compress and prioritize high-impact topics",
+                noteText:
+                  "I missed two weeks — compress and prioritize high-impact topics",
               })
             }
-            className="px-2.5 py-1.5 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white font-mono text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-on-brand font-mono text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
           >
             I missed 2 weeks
           </button>
@@ -155,7 +156,7 @@ export function RoadmapWorkspace({
                 noteText: "Drop weekly pace to 6 hrs/week due to college exams",
               })
             }
-            className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E5DFD3] hover:border-[#111827] text-[#111827] font-mono text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-surface border border-subtle hover:border-ink text-ink font-mono text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
           >
             Drop to 6 hrs/wk
           </button>
@@ -170,18 +171,20 @@ export function RoadmapWorkspace({
                 noteText: "Boost pace to 15 hrs/week and accelerate projects",
               })
             }
-            className="px-2.5 py-1.5 rounded-lg bg-white border border-[#E5DFD3] hover:border-[#111827] text-[#111827] font-mono text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+            className="px-2.5 py-1.5 rounded-lg bg-surface border border-subtle hover:border-ink text-ink font-mono text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
           >
             Boost to 15 hrs/wk
           </button>
         </div>
 
         {/* Fine Controls */}
-        <div className="space-y-3 bg-white border border-[#FDE68A] rounded-xl p-3">
+        <div className="space-y-3 bg-surface border border-brand-border rounded-xl p-3">
           <div>
-            <div className="flex justify-between text-xs font-bold mb-1">
+            <div className="flex justify-between text-xs font-bold mb-1 text-ink">
               <span>New Weekly Hours</span>
-              <span className="font-mono text-[#D97706]">{newHoursPerWeek} hrs/wk</span>
+              <span className="font-mono text-brand-ink">
+                {newHoursPerWeek} hrs/wk
+              </span>
             </div>
             <input
               type="range"
@@ -189,11 +192,11 @@ export function RoadmapWorkspace({
               max={30}
               value={newHoursPerWeek}
               onChange={(e) => setNewHoursPerWeek(Number(e.target.value))}
-              className="w-full accent-[#D97706] cursor-pointer"
+              className="w-full accent-[var(--accent-primary)] cursor-pointer"
             />
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-xs font-bold">
+          <div className="flex items-center justify-between gap-2 text-xs font-bold text-ink">
             <span>Missed Weeks</span>
             <div className="flex gap-1">
               {[0, 1, 2, 3].map((wk) => (
@@ -203,8 +206,8 @@ export function RoadmapWorkspace({
                   onClick={() => setMissedWeeks(wk)}
                   className={`font-mono px-2.5 py-1 rounded-md border text-[11px] cursor-pointer ${
                     missedWeeks === wk
-                      ? "bg-[#111827] text-white border-[#111827]"
-                      : "bg-[#FAF8F5] text-[#4B5563] border-[#E5DFD3]"
+                      ? "bg-contrast text-on-contrast border-contrast"
+                      : "bg-canvas text-ink-2 border-subtle"
                   }`}
                 >
                   {wk}w
@@ -218,14 +221,14 @@ export function RoadmapWorkspace({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Optional note (e.g., Skip HTML basics)"
-            className="w-full px-3 py-2 rounded-lg border border-[#E5DFD3] bg-[#FAF8F5] text-xs font-medium text-[#111827] focus:outline-none focus:border-[#D97706] focus:bg-white"
+            className="w-full px-3 py-2 rounded-lg border border-subtle bg-canvas text-xs font-medium text-ink focus:outline-none focus:border-brand focus:bg-surface"
           />
 
           <button
             type="button"
             disabled={adjusting}
             onClick={() => void submitAdjustment()}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-contrast hover:bg-contrast-hover text-on-contrast text-xs font-extrabold transition-colors cursor-pointer disabled:opacity-60"
           >
             {adjusting ? (
               <>
@@ -242,28 +245,28 @@ export function RoadmapWorkspace({
         </div>
 
         {adjustError && (
-          <div className="text-xs font-semibold text-[#B91C1C] bg-[#FEE2E2] p-2.5 rounded-lg">
+          <div className="text-xs font-semibold text-danger-ink bg-danger-soft border border-danger-border p-2.5 rounded-lg">
             {adjustError}
           </div>
         )}
 
         {/* Diff Banner */}
         {lastAdjustment && (
-          <div className="bg-white border border-[#FDE68A] rounded-xl p-3.5 space-y-1.5">
+          <div className="bg-surface border border-brand-border rounded-xl p-3.5 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[10.5px] font-bold uppercase text-[#D97706]">
+              <span className="font-mono text-[10.5px] font-bold uppercase text-brand-ink">
                 What Changed &amp; Why
               </span>
-              <span className="font-mono text-[10px] text-[#6B7280]">
+              <span className="font-mono text-[10px] text-ink-muted">
                 {lastAdjustment.source === "fallback"
                   ? "FALLBACK"
                   : (lastAdjustment.modelUsed ?? "GEMINI").toUpperCase()}
               </span>
             </div>
-            <p className="text-xs font-bold text-[#111827] leading-snug">
+            <p className="text-xs font-bold text-ink leading-snug">
               {lastAdjustment.summaryOfChanges}
             </p>
-            <p className="text-xs text-[#4B5563] leading-snug">
+            <p className="text-xs text-ink-2 leading-snug">
               {lastAdjustment.why}
             </p>
           </div>
@@ -275,25 +278,25 @@ export function RoadmapWorkspace({
   return (
     <section className="space-y-5">
       {/* Stage 3 Top Progress Bar */}
-      <div className="bg-white border border-[#E5DFD3] rounded-2xl px-4 py-3.5 sm:px-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-surface border border-subtle rounded-2xl px-4 py-3.5 sm:px-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]">
+          <span className="font-mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-brand-soft text-brand-ink border border-brand-border">
             03 · What do I do next?
           </span>
 
           <div className="flex items-center gap-2.5">
-            <span className="text-xs sm:text-sm font-extrabold text-[#111827]">
+            <span className="text-xs sm:text-sm font-extrabold text-ink">
               Progress: {completedCount} / {allTasks.length} Tasks ({progressPct}%)
             </span>
-            <div className="w-28 sm:w-40 h-2 bg-[#F3EFE6] rounded-full overflow-hidden">
+            <div className="w-28 sm:w-40 h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#0F766E] transition-all duration-300"
+                className="h-full bg-progress transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
           </div>
 
-          <span className="font-mono text-xs font-bold text-[#0F766E]">
+          <span className="font-mono text-xs font-bold text-progress-ink">
             Readiness: {plan.readinessPct}% &rarr; {liveReadinessPct}%
           </span>
         </div>
@@ -302,7 +305,7 @@ export function RoadmapWorkspace({
         <button
           type="button"
           onClick={() => setMobileSheetOpen(true)}
-          className="lg:hidden inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#D97706] text-white text-xs font-extrabold cursor-pointer self-start"
+          className="lg:hidden inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-on-brand text-xs font-extrabold cursor-pointer self-start"
         >
           <Zap className="w-3.5 h-3.5" />
           <span>Adjust My Plan</span>
@@ -325,15 +328,15 @@ export function RoadmapWorkspace({
                 plan.weeks[idx - 1].tasks.every((t) => completedSet.has(t.id)));
 
             const borderAccent = isBlockComplete
-              ? "border-l-4 border-l-[#0F766E]"
+              ? "border-l-4 border-l-progress"
               : isActiveBlock
-              ? "border-l-4 border-l-[#D97706]"
-              : "border-l-4 border-l-[#E5DFD3]";
+              ? "border-l-4 border-l-brand"
+              : "border-l-4 border-l-subtle";
 
             return (
               <div
                 key={block.id}
-                className={`bg-white border border-[#E5DFD3] ${borderAccent} rounded-2xl p-5 shadow-xs space-y-3.5`}
+                className={`bg-surface border border-subtle ${borderAccent} rounded-2xl p-5 shadow-xs space-y-3.5`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -341,10 +344,10 @@ export function RoadmapWorkspace({
                       <span
                         className={`font-mono text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-md ${
                           isBlockComplete
-                            ? "bg-[#CCFBF1] text-[#0F766E]"
+                            ? "bg-progress-soft text-progress-ink"
                             : isActiveBlock
-                            ? "bg-[#FEF3C7] text-[#B45309]"
-                            : "bg-[#F3F4F6] text-[#4B5563]"
+                            ? "bg-brand-soft text-brand-ink"
+                            : "bg-muted text-ink-2"
                         }`}
                       >
                         {block.range} ·{" "}
@@ -353,12 +356,12 @@ export function RoadmapWorkspace({
                           : `${doneInBlock}/${block.tasks.length} DONE`}
                       </span>
                     </div>
-                    <h3 className="text-lg font-extrabold text-[#111827]">
+                    <h3 className="text-lg font-extrabold text-ink">
                       {block.focus}
                     </h3>
                   </div>
 
-                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-[#FAF8F5] border border-[#E5DFD3] text-[#111827] shrink-0">
+                  <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-canvas border border-subtle text-ink shrink-0">
                     {block.hoursPerWeek} hrs/wk · {block.totalHours}h total
                   </span>
                 </div>
@@ -372,8 +375,8 @@ export function RoadmapWorkspace({
                         key={task.id}
                         className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border transition-colors ${
                           checked
-                            ? "bg-[#F0FDFA] border-[#99F6E4]"
-                            : "bg-[#FAF8F5] border-[#E5DFD3] hover:border-[#D97706]"
+                            ? "bg-progress-soft/60 border-progress-border"
+                            : "bg-canvas border-subtle hover:border-brand"
                         }`}
                       >
                         <button
@@ -383,15 +386,15 @@ export function RoadmapWorkspace({
                           className="flex items-start gap-2.5 text-left flex-1 cursor-pointer"
                         >
                           {checked ? (
-                            <CheckSquare className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
+                            <CheckSquare className="w-4 h-4 text-progress shrink-0 mt-0.5" />
                           ) : (
-                            <Square className="w-4 h-4 text-[#6B7280] shrink-0 mt-0.5" />
+                            <Square className="w-4 h-4 text-ink-muted shrink-0 mt-0.5" />
                           )}
                           <span
                             className={`text-xs sm:text-sm leading-snug ${
                               checked
-                                ? "line-through text-[#6B7280]"
-                                : "font-semibold text-[#111827]"
+                                ? "line-through text-ink-muted"
+                                : "font-semibold text-ink"
                             }`}
                           >
                             {task.title}
@@ -399,14 +402,14 @@ export function RoadmapWorkspace({
                         </button>
 
                         <div className="flex items-center gap-2.5 pl-6 sm:pl-0 shrink-0">
-                          <span className="font-mono text-[11px] font-bold text-[#D97706]">
+                          <span className="font-mono text-[11px] font-bold text-brand-ink">
                             {task.estimatedHours}h
                           </span>
                           <a
                             href={task.resourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-mono text-[11px] font-bold text-[#0F766E] hover:underline inline-flex items-center gap-1"
+                            className="font-mono text-[11px] font-bold text-progress-ink hover:underline inline-flex items-center gap-1"
                           >
                             <span>{task.resourceLabel}</span>
                             <ExternalLink className="w-3 h-3" />
@@ -418,8 +421,8 @@ export function RoadmapWorkspace({
                 </div>
 
                 {/* Milestone */}
-                <div className="pt-2 border-t border-[#F3EFE6] text-xs text-[#374151]">
-                  <span className="font-bold text-[#111827]">Milestone: </span>
+                <div className="pt-2 border-t border-soft text-xs text-ink-2">
+                  <span className="font-bold text-ink">Milestone: </span>
                   {block.milestone}
                 </div>
               </div>
@@ -432,13 +435,13 @@ export function RoadmapWorkspace({
           <div className="hidden lg:block">{renderAdjustPanel(false)}</div>
 
           {/* Portfolio Projects */}
-          <div className="bg-white border border-[#E5DFD3] rounded-2xl p-5 shadow-xs space-y-3.5">
+          <div className="bg-surface border border-subtle rounded-2xl p-5 shadow-xs space-y-3.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-extrabold text-[#111827] flex items-center gap-2">
-                <FolderGit2 className="w-4 h-4 text-[#0F766E]" />
+              <h3 className="text-base font-extrabold text-ink flex items-center gap-2">
+                <FolderGit2 className="w-4 h-4 text-progress" />
                 <span>Portfolio Projects</span>
               </h3>
-              <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E]">
+              <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-progress-soft text-progress-ink">
                 {plan.projects.length} PROJECTS
               </span>
             </div>
@@ -447,34 +450,34 @@ export function RoadmapWorkspace({
               {plan.projects.map((proj) => (
                 <div
                   key={proj.id}
-                  className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3] space-y-2"
+                  className="p-3.5 rounded-xl bg-canvas border border-subtle space-y-2"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <strong className="text-sm text-[#111827] leading-snug">
+                    <strong className="text-sm text-ink leading-snug">
                       {proj.title}
                     </strong>
                     <span
                       className={`font-mono text-[10px] font-bold px-2 py-0.5 rounded shrink-0 ${
                         proj.level === "Beginner"
-                          ? "bg-[#CCFBF1] text-[#0F766E]"
+                          ? "bg-progress-soft text-progress-ink"
                           : proj.level === "Intermediate"
-                          ? "bg-[#FEF3C7] text-[#B45309]"
-                          : "bg-[#111827] text-white"
+                          ? "bg-brand-soft text-brand-ink"
+                          : "bg-contrast text-on-contrast"
                       }`}
                     >
                       {proj.level.toUpperCase()}
                     </span>
                   </div>
-                  <p className="text-xs text-[#4B5563] leading-snug">
+                  <p className="text-xs text-ink-2 leading-snug">
                     {proj.summary}
                   </p>
                   <ul className="space-y-1 pt-1">
                     {proj.milestones.map((m, idx) => (
                       <li
                         key={idx}
-                        className="text-[11.5px] text-[#374151] flex items-start gap-1.5"
+                        className="text-[11.5px] text-ink-2 flex items-start gap-1.5"
                       >
-                        <span className="font-mono text-[#D97706] font-bold">
+                        <span className="font-mono text-brand-ink font-bold">
                           {idx + 1}.
                         </span>
                         <span>{m}</span>
@@ -490,8 +493,8 @@ export function RoadmapWorkspace({
 
       {/* Mobile Slide-Over Sheet for Adjust My Plan */}
       {mobileSheetOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className="w-full max-w-lg bg-white rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
+        <div className="fixed inset-0 z-50 lg:hidden bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="w-full max-w-lg bg-surface border border-subtle rounded-t-2xl sm:rounded-2xl max-h-[90vh] overflow-y-auto shadow-xl">
             {renderAdjustPanel(true)}
           </div>
         </div>

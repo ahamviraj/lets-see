@@ -29,15 +29,22 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("lets-see:theme");if(t==="daylight"||t==="obsidian"||t==="slate"||t==="sage"||t==="rose"){document.documentElement.setAttribute("data-theme",t);}else{document.documentElement.setAttribute("data-theme","daylight");}}catch(e){document.documentElement.setAttribute("data-theme","daylight");}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="daylight"
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col bg-[#FAF8F5] text-[#111827] selection:bg-[#FEF3C7] selection:text-[#111827]"
+        className="min-h-full flex flex-col bg-canvas text-ink selection:bg-brand-soft selection:text-ink"
       >
         {children}
       </body>

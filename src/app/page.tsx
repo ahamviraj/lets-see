@@ -23,6 +23,7 @@ import { LandingHero } from "@/components/LandingHero";
 import { HowItWorks } from "@/components/HowItWorks";
 import { LandingFooter } from "@/components/LandingFooter";
 import { ResumeBanner } from "@/components/ResumeBanner";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { getProfileRoleLabel } from "@/data/roles";
 
 // Upgraded to v4 to avoid stale v3 shape (view field added)
@@ -508,7 +509,7 @@ export default function Home() {
   // ── LANDING VIEW ──
   if (view === "landing") {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+      <div className="min-h-screen flex flex-col bg-canvas">
         {/* Resume banner — shown only when there's saved data */}
         {hasSavedData && (
           <ResumeBanner
@@ -518,27 +519,42 @@ export default function Home() {
           />
         )}
 
-        {/* Minimal landing navbar */}
-        <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#E5DFD3]">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3] p-1.5 flex items-center justify-center">
-                <Image src="/brand/logo-mark.svg" alt="Let's See logo" width={22} height={22} />
+        {/* Sleek landing navbar with Theme Switcher + About link */}
+        <header className="sticky top-0 z-40 bg-header backdrop-blur-md border-b border-subtle">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="order-1 flex items-center gap-2.5 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-canvas border border-subtle p-1.5 flex items-center justify-center">
+                <Image
+                  src="/brand/logo-mark.svg"
+                  alt="Let's See logo"
+                  width={22}
+                  height={22}
+                />
               </div>
               <div>
-                <div className="text-base font-extrabold tracking-tight text-[#111827] leading-tight">
+                <div className="text-base font-extrabold tracking-tight text-ink leading-tight">
                   Let&apos;s See
                 </div>
-                <div className="text-[11px] font-semibold text-[#D97706] leading-tight">
+                <div className="text-[11px] font-semibold text-brand leading-tight">
                   What will you do next?
                 </div>
               </div>
             </div>
 
+            <div className="order-3 md:order-2 w-full md:w-auto flex items-center justify-between md:justify-center gap-3">
+              <ThemeSwitcher compact />
+              <a
+                href="#about"
+                className="text-xs sm:text-sm font-bold text-ink-2 hover:text-ink transition-colors px-2 py-1 rounded-lg hover:bg-muted"
+              >
+                About
+              </a>
+            </div>
+
             <button
               type="button"
               onClick={handleStartPlan}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-bold transition-colors cursor-pointer"
+              className="order-2 md:order-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0"
             >
               Start My Plan →
             </button>
@@ -557,7 +573,7 @@ export default function Home() {
 
   // ── WORKSPACE VIEW ──
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+    <div className="min-h-screen flex flex-col bg-canvas">
       <Navbar
         activeStage={activeStage}
         unlockedStage={unlockedStage}
