@@ -37,6 +37,41 @@ interface OnboardingFormProps {
 
 const SKILL_LEVELS: SkillLevel[] = ["Beginner", "Intermediate", "Advanced"];
 
+const EDUCATION_SUGGESTIONS: string[] = [
+  "B.Tech CSE",
+  "B.Tech IT / Software Engineering",
+  "B.Tech ECE / EEE",
+  "BCA (Bachelor of Computer Applications)",
+  "MCA (Master of Computer Applications)",
+  "B.Sc Computer Science",
+  "B.Sc Data Science / Mathematics",
+  "NIOS Senior Secondary PCM",
+  "Class 12 PCM (CBSE / ISC)",
+  "Class 12 Commerce / Humanities",
+  "B.Com / BBA",
+  "MBA / PGDM",
+  "Diploma in Computer Engineering",
+  "Self-Taught / Career Switcher",
+];
+
+const INTEREST_SUGGESTIONS: string[] = [
+  "Robotics",
+  "FinTech",
+  "Generative AI",
+  "Cybersecurity",
+  "Game Development",
+  "DevOps & SRE",
+  "Mobile Apps (iOS / Android)",
+  "Blockchain / Web3",
+  "Embedded Systems / IoT",
+  "Quant & Algorithmic Finance",
+  "Product Management",
+  "Bioinformatics / HealthTech",
+  "EdTech",
+  "Computer Vision",
+  "Natural Language Processing",
+];
+
 export function OnboardingForm({
   profile,
   activePersonaId,
@@ -47,6 +82,8 @@ export function OnboardingForm({
 }: OnboardingFormProps) {
   const [customInterest, setCustomInterest] = useState("");
   const [customSkill, setCustomSkill] = useState("");
+  const [educationSuggestOpen, setEducationSuggestOpen] = useState(false);
+  const [interestSuggestOpen, setInterestSuggestOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const suggestedSkills: readonly string[] =
@@ -256,7 +293,7 @@ export function OnboardingForm({
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2">
+            <div className="sm:col-span-2 relative">
               <label
                 htmlFor="education-input"
                 className="block text-xs font-bold text-ink mb-1.5"
@@ -266,14 +303,53 @@ export function OnboardingForm({
               <input
                 id="education-input"
                 type="text"
+                autoComplete="off"
                 value={profile.education}
+                onFocus={() => setEducationSuggestOpen(true)}
+                onBlur={() => setEducationSuggestOpen(false)}
                 onChange={(e) => {
                   onChange({ ...profile, education: e.target.value });
+                  setEducationSuggestOpen(true);
                   setError(null);
                 }}
                 placeholder="e.g., B.Tech CSE or NIOS Senior Secondary PCM"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-subtle bg-canvas text-sm font-medium text-ink focus:outline-none focus:border-brand focus:bg-surface transition-colors"
               />
+              {educationSuggestOpen && (() => {
+                const q = profile.education.trim().toLowerCase();
+                const matches = EDUCATION_SUGGESTIONS.filter(
+                  (item) =>
+                    item.toLowerCase().includes(q) &&
+                    item.toLowerCase() !== q
+                ).slice(0, 7);
+                if (matches.length === 0) return null;
+                return (
+                  <div
+                    role="listbox"
+                    aria-label="Education suggestions"
+                    className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-subtle bg-surface shadow-lg py-1.5 max-h-52 overflow-y-auto"
+                  >
+                    <div className="px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                      Suggested Streams
+                    </div>
+                    {matches.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                          onChange({ ...profile, education: suggestion });
+                          setEducationSuggestOpen(false);
+                          setError(null);
+                        }}
+                        className="w-full text-left px-3 py-1.5 text-xs font-semibold text-ink hover:bg-brand-soft hover:text-brand-ink transition-colors cursor-pointer"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
 
             <div>
@@ -348,24 +424,74 @@ export function OnboardingForm({
                 ))}
             </div>
 
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={customInterest}
-                onChange={(e) => setCustomInterest(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    addCustomInterest();
-                  }
-                }}
-                placeholder="Add another interest (e.g., Robotics, FinTech)"
-                className="flex-1 px-3 py-2 rounded-xl border border-subtle bg-canvas text-xs font-medium text-ink focus:outline-none focus:border-progress focus:bg-surface"
-              />
+            <div className="relative flex gap-2">
+              <div className="relative flex-1">
+                <input
+                  type="text"
+                  autoComplete="off"
+                  value={customInterest}
+                  onFocus={() => setInterestSuggestOpen(true)}
+                  onBlur={() => setInterestSuggestOpen(false)}
+                  onChange={(e) => {
+                    setCustomInterest(e.target.value);
+                    setInterestSuggestOpen(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      addCustomInterest();
+                      setInterestSuggestOpen(false);
+                    }
+                  }}
+                  placeholder="Add another interest (e.g., Robotics, FinTech)"
+                  className="w-full px-3 py-2 rounded-xl border border-subtle bg-canvas text-xs font-medium text-ink focus:outline-none focus:border-progress focus:bg-surface"
+                />
+                {interestSuggestOpen && (() => {
+                  const q = customInterest.trim().toLowerCase();
+                  const matches = INTEREST_SUGGESTIONS.filter(
+                    (item) =>
+                      !profile.interests.some(
+                        (sel) => sel.toLowerCase() === item.toLowerCase()
+                      ) && item.toLowerCase().includes(q)
+                  ).slice(0, 8);
+                  if (matches.length === 0) return null;
+                  return (
+                    <div
+                      role="listbox"
+                      aria-label="Interest suggestions"
+                      className="absolute left-0 right-0 top-full mt-1.5 z-30 rounded-xl border border-subtle bg-surface shadow-lg py-1.5 max-h-48 overflow-y-auto"
+                    >
+                      <div className="px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                        Popular Interests
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 px-3 py-1.5">
+                        {matches.map((item) => (
+                          <button
+                            key={item}
+                            type="button"
+                            onMouseDown={(e) => {
+                              e.preventDefault();
+                              onChange({
+                                ...profile,
+                                interests: [...profile.interests, item],
+                              });
+                              setCustomInterest("");
+                              setError(null);
+                            }}
+                            className="px-2.5 py-1 rounded-lg border border-subtle bg-canvas hover:border-progress-border hover:bg-progress-soft hover:text-progress-ink text-[11px] font-bold text-ink-2 transition-colors cursor-pointer"
+                          >
+                            + {item}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
               <button
                 type="button"
                 onClick={addCustomInterest}
-                className="px-3 py-2 rounded-xl border border-subtle bg-surface hover:border-ink text-xs font-bold text-ink inline-flex items-center gap-1 cursor-pointer"
+                className="px-3 py-2 rounded-xl border border-subtle bg-surface hover:border-ink text-xs font-bold text-ink inline-flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>

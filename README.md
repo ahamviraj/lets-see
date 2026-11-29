@@ -43,14 +43,17 @@ Students and early-career developers rarely fail from a lack of free tutorialsâ€
 ### Landing Hero & Live Preview Card (Warm Daylight Studio)
 ![Landing Hero](./public/screenshots/01-landing-hero.png)
 
-### Interactive Track Sampler & Floating AI Companion (Midnight Obsidian)
+### Interactive Track Sampler, AI Companion & Support Drawer (Midnight Obsidian)
 ![Interactive Track Sampler & AI Companion](./public/screenshots/02-dark-tracks-companion.png)
 
+### Onboarding Baseline with Searchable Stream & Interest Suggestions
+![Onboarding Suggestions](./public/screenshots/03-onboarding-suggestions.png)
+
 ### Skill Gap Diagnosis & Readiness Calibration
-![Skill Gap Readiness](./public/screenshots/03-skill-gap-readiness.png)
+![Skill Gap Readiness](./public/screenshots/04-skill-gap-readiness.png)
 
 ### Adaptive Weekly Roadmap & Dynamic Re-Planning Diff
-![Adaptive Roadmap & Dynamic Adjust](./public/screenshots/04-roadmap-adjust.png)
+![Adaptive Roadmap & Dynamic Adjust](./public/screenshots/05-roadmap-adjust.png)
 
 ---
 

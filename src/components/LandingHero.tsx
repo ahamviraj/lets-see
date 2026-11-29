@@ -179,7 +179,7 @@ export function LandingHero({ onStartPlan, onLoadPersona }: LandingHeroProps) {
             </div>
 
             <p className="text-xs text-ink-muted font-medium">
-              No login required · Works 100% in your browser · Powered by Google Gemini (free tier)
+              No login required · Works 100% in your browser · Powered by Google Gemini
             </p>
           </div>
 

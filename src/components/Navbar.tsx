@@ -29,6 +29,7 @@ interface NavbarProps {
   onSelectDashboard: () => void;
   onGoHome: () => void;
   onGoAbout: () => void;
+  onOpenSupport: () => void;
   user: AuthUserProfile | null;
   onOpenAuth: () => void;
   activePersonaId: string | null;
@@ -56,6 +57,7 @@ export function Navbar({
   onSelectDashboard,
   onGoHome,
   onGoAbout,
+  onOpenSupport,
   user,
   onOpenAuth,
   activePersonaId,
@@ -179,15 +181,29 @@ export function Navbar({
             >
               About
             </button>
+            <button
+              type="button"
+              onClick={onOpenSupport}
+              className="px-2 py-1 rounded-lg text-xs font-bold text-ink-2 hover:text-ink hover:bg-muted transition-colors cursor-pointer"
+            >
+              Support
+            </button>
           </div>
 
           <div className="flex items-center gap-2 ml-auto lg:ml-0">
             <button
               type="button"
               onClick={onGoAbout}
-              className="hidden xl:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-bold text-ink-2 hover:text-ink hover:bg-muted transition-colors cursor-pointer"
+              className="hidden lg:inline-flex px-2 py-1.5 rounded-xl text-xs font-bold text-ink-2 hover:text-ink hover:bg-muted transition-colors cursor-pointer"
             >
               About
+            </button>
+            <button
+              type="button"
+              onClick={onOpenSupport}
+              className="hidden lg:inline-flex px-2 py-1.5 rounded-xl text-xs font-bold text-ink-2 hover:text-ink hover:bg-muted transition-colors cursor-pointer"
+            >
+              Support
             </button>
             <ThemeSwitcher compact />
           </div>

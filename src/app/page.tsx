@@ -33,7 +33,10 @@ import { LandingFooter } from "@/components/LandingFooter";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { BrandLogoMark } from "@/components/BrandLogoMark";
-import { FloatingAICompanion } from "@/components/FloatingAICompanion";
+import {
+  FloatingAICompanion,
+  type CompanionTab,
+} from "@/components/FloatingAICompanion";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { AuthModal } from "@/components/AuthModal";
 import { UserDashboard } from "@/components/UserDashboard";
@@ -198,6 +201,8 @@ export default function Home() {
   const [planLoading, setPlanLoading] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [companionOpen, setCompanionOpen] = useState(false);
+  const [companionTab, setCompanionTab] = useState<CompanionTab>("ai");
   const [authUser, setAuthUser] = useState<AuthUserProfile | null>(null);
   const [showDashboard, setShowDashboard] = useState(false);
   const [cloudSyncedAt, setCloudSyncedAt] = useState<string | null>(null);
@@ -960,6 +965,12 @@ export default function Home() {
     <FloatingAICompanion
       view={view}
       profile={profile}
+      open={companionOpen}
+      onOpenChange={setCompanionOpen}
+      activeTab={companionTab}
+      onTabChange={setCompanionTab}
+      userDisplayName={authUser?.displayName ?? ""}
+      userEmail={authUser?.email ?? ""}
       onExecuteAction={handleCompanionAction}
     />
   );
@@ -1049,6 +1060,16 @@ export default function Home() {
                   {link.label}
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setCompanionTab("support");
+                  setCompanionOpen(true);
+                }}
+                className="text-xs sm:text-sm font-bold text-ink-2 hover:text-ink px-2.5 py-1.5 rounded-lg hover:bg-muted transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Support
+              </button>
             </nav>
 
             {/* Right Cluster: Theme Dropdown + About + Account + Start button */}
@@ -1130,6 +1151,10 @@ export default function Home() {
         onSelectDashboard={() => setShowDashboard(true)}
         onGoHome={handleGoHome}
         onGoAbout={handleGoAbout}
+        onOpenSupport={() => {
+          setCompanionTab("support");
+          setCompanionOpen(true);
+        }}
         user={authUser}
         onOpenAuth={() => setAuthModalOpen(true)}
         activePersonaId={activePersonaId}
