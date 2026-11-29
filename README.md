@@ -31,7 +31,7 @@
 
 > [!IMPORTANT]
 > **Live Preview (Vercel):** [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/)  
-> **Demo Video (Google Drive):** `[TODO: Add public "Anyone with the link" Google Drive video URL before 8:15 PM]`
+> **Demo Video (Google Drive):** `[TODO: TODO: will be added soon.]`
 
 ---
 
@@ -188,8 +188,7 @@ flowchart LR
 | Resource | Link |
 | :--- | :--- |
 | **Live Deployed App (Vercel)** | [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/) |
-| **Demo Video (Google Drive)** | `[TODO: Add public "Anyone with the link" Google Drive video URL before 8:15 PM]` |
-| **GitHub Repository** | [https://github.com/ahamviraj/lets-see](https://github.com/ahamviraj/lets-see) |
+| **Demo Video (Google Drive)** | `[TODO: will be added soon.]` |
 
 <div align="center">
   <sub>Built by <strong>Viraj Dayal</strong> (<a href="https://github.com/ahamviraj">@ahamviraj</a>)</sub>
