@@ -14,6 +14,7 @@ import type {
   ExploreRoleRecommendation,
   JourneyStage,
   QuizCalibrationSummary,
+  SavedUserPersona,
   StudentProfile,
 } from "@/types/career";
 import { Navbar } from "@/components/Navbar";
@@ -36,6 +37,7 @@ import { FloatingAICompanion } from "@/components/FloatingAICompanion";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { AuthModal } from "@/components/AuthModal";
 import { UserDashboard } from "@/components/UserDashboard";
+import { PersonaSwitchModal } from "@/components/PersonaSwitchModal";
 import { DEMO_PERSONAS, getProfileRoleLabel } from "@/data/roles";
 import {
   fetchCloudWorkspace,
@@ -67,6 +69,7 @@ interface PersistedWorkspace {
   profile: StudentProfile;
   isProfileCollapsed: boolean;
   activePersonaId: string | null;
+  savedPersonas: SavedUserPersona[];
   activeStage: JourneyStage;
   unlockedStage: JourneyStage;
   exploreData: ExploreResponse | null;
@@ -82,6 +85,7 @@ const DEFAULT_WORKSPACE: PersistedWorkspace = {
   profile: DEFAULT_PROFILE,
   isProfileCollapsed: false,
   activePersonaId: null,
+  savedPersonas: [],
   activeStage: 1,
   unlockedStage: 1,
   exploreData: null,
@@ -112,6 +116,7 @@ function getWorkspaceSnapshot(): PersistedWorkspace {
       profile: parsed.profile ?? DEFAULT_PROFILE,
       isProfileCollapsed: parsed.isProfileCollapsed ?? false,
       activePersonaId: parsed.activePersonaId ?? null,
+      savedPersonas: parsed.savedPersonas ?? [],
       activeStage: parsed.activeStage ?? 1,
       unlockedStage: parsed.unlockedStage ?? 1,
       exploreData: parsed.exploreData ?? null,
@@ -142,12 +147,38 @@ function subscribeWorkspace(callback: () => void) {
   };
 }
 
+function syncActiveSavedPersona(ws: PersistedWorkspace): PersistedWorkspace {
+  if (!ws.activePersonaId) return ws;
+  const idx = ws.savedPersonas.findIndex((p) => p.id === ws.activePersonaId);
+  if (idx === -1) return ws;
+  const current = ws.savedPersonas[idx];
+  const done = ws.completedTaskIds.length;
+  const total = ws.plan ? ws.plan.weeks.flatMap((w) => w.tasks).length : 0;
+  const updated: SavedUserPersona = {
+    ...current,
+    summary: `${ws.profile.education || "Student"} (${ws.profile.year})${
+      total > 0 ? ` · ${done}/${total} tasks` : ""
+    }`,
+    updatedAt: new Date().toISOString(),
+    profile: ws.profile,
+    exploreData: ws.exploreData,
+    calibration: ws.calibration,
+    plan: ws.plan,
+    completedTaskIds: ws.completedTaskIds,
+    lastAdjustment: ws.lastAdjustment,
+  };
+  const nextList = [...ws.savedPersonas];
+  nextList[idx] = updated;
+  return { ...ws, savedPersonas: nextList };
+}
+
 function writeWorkspace(next: PersistedWorkspace) {
   if (typeof window === "undefined") return;
   try {
-    const raw = JSON.stringify(next);
+    const synced = syncActiveSavedPersona(next);
+    const raw = JSON.stringify(synced);
     cachedRaw = raw;
-    cachedParsed = next;
+    cachedParsed = synced;
     window.localStorage.setItem(STORAGE_KEY, raw);
     window.dispatchEvent(new Event(WORKSPACE_EVENT));
   } catch {
@@ -171,6 +202,11 @@ export default function Home() {
   const [showDashboard, setShowDashboard] = useState(false);
   const [cloudSyncedAt, setCloudSyncedAt] = useState<string | null>(null);
   const [cloudSyncing, setCloudSyncing] = useState(false);
+  const [pendingSwitchTarget, setPendingSwitchTarget] = useState<
+    | { type: "demo"; persona: DemoPersona }
+    | { type: "saved"; saved: SavedUserPersona }
+    | null
+  >(null);
 
   const { theme } = useAppTheme();
 
@@ -269,6 +305,7 @@ export default function Home() {
     profile,
     isProfileCollapsed,
     activePersonaId,
+    savedPersonas,
     activeStage,
     unlockedStage,
     exploreData,
@@ -492,19 +529,95 @@ export default function Home() {
 
   // ── Profile & Workspace handlers ──
 
+  function syncWorkspaceImmediately(nextWorkspace: PersistedWorkspace) {
+    if (!authUser) return;
+    setCloudSyncing(true);
+    void saveCloudWorkspace({
+      userId: authUser.id,
+      displayName: authUser.displayName,
+      workspace: nextWorkspace as unknown as Record<string, unknown>,
+      activeTheme: theme,
+    }).then((ok) => {
+      setCloudSyncing(false);
+      if (ok) {
+        setCloudSyncedAt(new Date().toISOString());
+      }
+    });
+  }
+
+  function buildSavedPersonaFromState(
+    source: PersistedWorkspace,
+    origin: "not-sure-ai" | "manual",
+    labelOverride?: string,
+    summaryOverride?: string
+  ): SavedUserPersona {
+    const roleLabel = getProfileRoleLabel(source.profile);
+    const done = source.completedTaskIds.length;
+    const total = source.plan
+      ? source.plan.weeks.flatMap((w) => w.tasks).length
+      : 0;
+    const id =
+      source.activePersonaId &&
+      source.savedPersonas.some((p) => p.id === source.activePersonaId)
+        ? source.activePersonaId
+        : `user-persona-${Date.now()}`;
+
+    return {
+      id,
+      label:
+        labelOverride ||
+        `${roleLabel} · ${source.profile.hoursPerWeek}h/wk`,
+      summary:
+        summaryOverride ||
+        `${source.profile.education || "Student"} (${source.profile.year})${
+          total > 0 ? ` · ${done}/${total} tasks` : ""
+        }`,
+      origin,
+      updatedAt: new Date().toISOString(),
+      profile: source.profile,
+      exploreData: source.exploreData,
+      calibration: source.calibration,
+      plan: source.plan,
+      completedTaskIds: source.completedTaskIds,
+      lastAdjustment: source.lastAdjustment,
+    };
+  }
+
+  function upsertSavedPersona(
+    list: SavedUserPersona[],
+    entry: SavedUserPersona
+  ): SavedUserPersona[] {
+    const filtered = list.filter((p) => p.id !== entry.id);
+    return [entry, ...filtered].slice(0, 12);
+  }
+
+  function hasActiveUnsavedWork(): boolean {
+    return Boolean(
+      plan ||
+        isProfileCollapsed ||
+        completedTaskIds.length > 0 ||
+        profile.education.trim()
+    );
+  }
+
   function handleProfileChange(next: StudentProfile) {
     updateWorkspace({ profile: next, activePersonaId: null });
   }
 
-  function handleLoadPersona(persona: DemoPersona) {
+  function applyDemoPersonaNow(
+    persona: DemoPersona,
+    nextSavedList?: SavedUserPersona[]
+  ) {
     setExploreError(null);
     setExploreLoading(false);
     setPlanError(null);
     setPlanLoading(false);
-    writeWorkspace({
+    setShowDashboard(false);
+    const nextWs: PersistedWorkspace = {
       view: "workspace",
       profile: persona.profile,
       activePersonaId: persona.id,
+      savedPersonas: nextSavedList ?? savedPersonas,
       isProfileCollapsed: false,
       activeStage: 1,
       unlockedStage: 1,
@@ -514,8 +627,104 @@ export default function Home() {
       completedTaskIds: persona.presetCompletedTaskIds ?? [],
       lastAdjustment: null,
       showPlanSections: false,
-    });
+    };
+    writeWorkspace(nextWs);
+    syncWorkspaceImmediately(nextWs);
     window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function applySavedPersonaNow(
+    saved: SavedUserPersona,
+    nextSavedList?: SavedUserPersona[]
+  ) {
+    setExploreError(null);
+    setExploreLoading(false);
+    setPlanError(null);
+    setPlanLoading(false);
+    setShowDashboard(false);
+    const hasPlan = Boolean(saved.plan);
+    const nextWs: PersistedWorkspace = {
+      view: "workspace",
+      profile: saved.profile,
+      activePersonaId: saved.id,
+      savedPersonas: nextSavedList ?? savedPersonas,
+      isProfileCollapsed: hasPlan || Boolean(saved.exploreData),
+      activeStage: hasPlan ? 3 : 1,
+      unlockedStage: hasPlan ? 3 : 1,
+      exploreData: saved.exploreData,
+      calibration: saved.calibration,
+      plan: saved.plan,
+      completedTaskIds: saved.completedTaskIds,
+      lastAdjustment: saved.lastAdjustment,
+      showPlanSections: hasPlan,
+    };
+    writeWorkspace(nextWs);
+    syncWorkspaceImmediately(nextWs);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function handleLoadPersona(persona: DemoPersona) {
+    if (hasActiveUnsavedWork() && activePersonaId !== persona.id) {
+      setPendingSwitchTarget({ type: "demo", persona });
+      return;
+    }
+    applyDemoPersonaNow(persona);
+  }
+
+  function handleLoadSavedPersona(saved: SavedUserPersona) {
+    if (hasActiveUnsavedWork() && activePersonaId !== saved.id) {
+      setPendingSwitchTarget({ type: "saved", saved });
+      return;
+    }
+    applySavedPersonaNow(saved);
+  }
+
+  function handleSaveCurrentPersona() {
+    if (!profile.education.trim()) return;
+    const entry = buildSavedPersonaFromState(workspace, "manual");
+    const nextList = upsertSavedPersona(savedPersonas, entry);
+    const nextWs: PersistedWorkspace = {
+      ...workspace,
+      activePersonaId: entry.id,
+      savedPersonas: nextList,
+    };
+    writeWorkspace(nextWs);
+    syncWorkspaceImmediately(nextWs);
+  }
+
+  function handleDeleteSavedPersona(id: string) {
+    const nextList = savedPersonas.filter((p) => p.id !== id);
+    const nextWs: PersistedWorkspace = {
+      ...workspace,
+      savedPersonas: nextList,
+      activePersonaId: activePersonaId === id ? null : activePersonaId,
+    };
+    writeWorkspace(nextWs);
+    syncWorkspaceImmediately(nextWs);
+  }
+
+  function handleConfirmSaveAndSwitch() {
+    if (!pendingSwitchTarget) return;
+    const entry = buildSavedPersonaFromState(workspace, "manual");
+    const nextList = upsertSavedPersona(savedPersonas, entry);
+    const target = pendingSwitchTarget;
+    setPendingSwitchTarget(null);
+    if (target.type === "demo") {
+      applyDemoPersonaNow(target.persona, nextList);
+    } else {
+      applySavedPersonaNow(target.saved, nextList);
+    }
+  }
+
+  function handleConfirmDiscardAndSwitch() {
+    if (!pendingSwitchTarget) return;
+    const target = pendingSwitchTarget;
+    setPendingSwitchTarget(null);
+    if (target.type === "demo") {
+      applyDemoPersonaNow(target.persona);
+    } else {
+      applySavedPersonaNow(target.saved);
+    }
   }
 
   function handleSubmitOnboarding(submitted: StudentProfile) {
@@ -563,9 +772,30 @@ export default function Home() {
             customRole: "",
           };
 
-    writeWorkspace({
-      ...workspace,
+    // Automatically add AI-discovered persona into user's Saved Personas tab + sync to cloud
+    const latest = getWorkspaceSnapshot();
+    const aiSavedEntry: SavedUserPersona = {
+      id: `ai-persona-${rec.roleId}-${Date.now()}`,
+      label: `AI Pick · ${rec.title}`,
+      summary: `${rec.fitScore}% fit · ${nextProfile.hoursPerWeek}h/wk · ${
+        nextProfile.education || "Student"
+      }`,
+      origin: "not-sure-ai",
+      updatedAt: new Date().toISOString(),
       profile: nextProfile,
+      exploreData: latest.exploreData,
+      calibration: null,
+      plan: null,
+      completedTaskIds: [],
+      lastAdjustment: null,
+    };
+    const nextSavedList = upsertSavedPersona(latest.savedPersonas, aiSavedEntry);
+
+    const nextWs: PersistedWorkspace = {
+      ...latest,
+      profile: nextProfile,
+      activePersonaId: aiSavedEntry.id,
+      savedPersonas: nextSavedList,
       isProfileCollapsed: true,
       activeStage: isCustom ? 2 : 1,
       unlockedStage: isCustom ? 2 : 1,
@@ -573,7 +803,9 @@ export default function Home() {
       plan: null,
       lastAdjustment: null,
       showPlanSections: isCustom,
-    });
+    };
+    writeWorkspace(nextWs);
+    syncWorkspaceImmediately(nextWs);
 
     if (isCustom) {
       void runPlanGeneration(nextProfile, null);
@@ -740,6 +972,27 @@ export default function Home() {
     />
   );
 
+  const personaSwitchModal = (
+    <PersonaSwitchModal
+      open={Boolean(pendingSwitchTarget)}
+      currentRoleLabel={savedRoleTitle}
+      currentTaskSummary={
+        totalTasks > 0
+          ? `${completedCount}/${totalTasks} tasks`
+          : profile.education || "Draft profile"
+      }
+      targetLabel={
+        pendingSwitchTarget?.type === "demo"
+          ? pendingSwitchTarget.persona.label
+          : pendingSwitchTarget?.saved.label ?? ""
+      }
+      isSignedIn={Boolean(authUser)}
+      onSaveAndSwitch={handleConfirmSaveAndSwitch}
+      onDiscardAndSwitch={handleConfirmDiscardAndSwitch}
+      onCancel={() => setPendingSwitchTarget(null)}
+    />
+  );
+
   // ── LANDING VIEW ──
   if (view === "landing") {
     return (
@@ -866,6 +1119,7 @@ export default function Home() {
         <ScrollToTopButton />
         {companionWidget}
         {authModal}
+        {personaSwitchModal}
       </div>
     );
   }
@@ -884,8 +1138,11 @@ export default function Home() {
         user={authUser}
         onOpenAuth={() => setAuthModalOpen(true)}
         activePersonaId={activePersonaId}
+        savedPersonas={savedPersonas}
+        onSaveCurrentPersona={handleSaveCurrentPersona}
+        onLoadSavedPersona={handleLoadSavedPersona}
+        onDeleteSavedPersona={handleDeleteSavedPersona}
         onLoadPersona={(persona) => {
-          setShowDashboard(false);
           handleLoadPersona(persona);
         }}
         onExportJson={handleExportJson}
@@ -997,6 +1254,7 @@ export default function Home() {
       </main>
       {companionWidget}
       {authModal}
+      {personaSwitchModal}
     </div>
   );
 }

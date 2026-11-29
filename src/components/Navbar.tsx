@@ -3,14 +3,21 @@
 import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import {
+  BookmarkPlus,
   ChevronDown,
   Download,
   LayoutDashboard,
   LogIn,
   RotateCcw,
   Sparkles,
+  Trash2,
 } from "lucide-react";
-import type { AuthUserProfile, DemoPersona, JourneyStage } from "@/types/career";
+import type {
+  AuthUserProfile,
+  DemoPersona,
+  JourneyStage,
+  SavedUserPersona,
+} from "@/types/career";
 import { DEMO_PERSONAS } from "@/data/roles";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
@@ -25,6 +32,10 @@ interface NavbarProps {
   user: AuthUserProfile | null;
   onOpenAuth: () => void;
   activePersonaId: string | null;
+  savedPersonas: SavedUserPersona[];
+  onSaveCurrentPersona: () => void;
+  onLoadSavedPersona: (saved: SavedUserPersona) => void;
+  onDeleteSavedPersona: (id: string) => void;
   onLoadPersona: (persona: DemoPersona) => void;
   onExportJson: () => void;
   onReset: () => void;
@@ -48,6 +59,10 @@ export function Navbar({
   user,
   onOpenAuth,
   activePersonaId,
+  savedPersonas,
+  onSaveCurrentPersona,
+  onLoadSavedPersona,
+  onDeleteSavedPersona,
   onLoadPersona,
   onExportJson,
   onReset,
@@ -226,43 +241,116 @@ export function Navbar({
             </button>
 
             {menuOpen && (
-              <div className="animate-scale-in absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-surface border border-subtle rounded-2xl shadow-xl p-2 z-50">
-                <div className="px-2.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-brand-ink">
-                  1-Click Brief Personas
-                </div>
-                <div className="flex flex-col gap-1">
-                  {DEMO_PERSONAS.map((persona) => {
-                    const isSelected = activePersonaId === persona.id;
-                    return (
-                      <button
-                        key={persona.id}
-                        type="button"
-                        onClick={() => {
-                          onLoadPersona(persona);
-                          setMenuOpen(false);
-                        }}
-                        className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
-                          isSelected
-                            ? "border-brand bg-brand-soft"
-                            : "border-transparent hover:bg-canvas"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-extrabold text-ink">
-                            {persona.label}
-                          </span>
-                          {isSelected && (
-                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand text-on-brand">
-                              ACTIVE
+              <div className="animate-scale-in absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto bg-surface border border-subtle rounded-2xl shadow-xl p-2 z-50 space-y-2">
+                {canExport && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onSaveCurrentPersona();
+                      setMenuOpen(false);
+                    }}
+                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-brand-soft hover:bg-brand text-brand-ink hover:text-on-brand border border-brand-border text-xs font-extrabold transition-colors cursor-pointer"
+                  >
+                    <BookmarkPlus className="w-3.5 h-3.5" />
+                    <span>Save Current Workspace to My Personas</span>
+                  </button>
+                )}
+
+                {savedPersonas.length > 0 && (
+                  <div>
+                    <div className="px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-wider text-progress-ink flex items-center justify-between">
+                      <span>My Saved Personas ({savedPersonas.length})</span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      {savedPersonas.map((saved) => {
+                        const isSelected = activePersonaId === saved.id;
+                        return (
+                          <div
+                            key={saved.id}
+                            className={`flex items-start gap-1 rounded-xl border transition-colors ${
+                              isSelected
+                                ? "border-progress bg-progress-soft/60"
+                                : "border-transparent hover:bg-canvas"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                onLoadSavedPersona(saved);
+                                setMenuOpen(false);
+                              }}
+                              className="flex-1 text-left px-3 py-2 cursor-pointer min-w-0"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-extrabold text-ink truncate">
+                                  {saved.label}
+                                </span>
+                                <span className="font-mono text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-muted text-ink-2 shrink-0">
+                                  {isSelected
+                                    ? "ACTIVE"
+                                    : saved.origin === "not-sure-ai"
+                                    ? "AI PICK"
+                                    : "SAVED"}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-ink-2 mt-0.5 leading-snug truncate">
+                                {saved.summary}
+                              </p>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => onDeleteSavedPersona(saved.id)}
+                              title="Remove saved persona"
+                              aria-label={`Delete ${saved.label}`}
+                              className="p-2 text-ink-muted hover:text-danger-ink cursor-pointer shrink-0 mt-1"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div className={savedPersonas.length > 0 ? "pt-1.5 border-t border-soft" : ""}>
+                  <div className="px-2.5 py-1 font-mono text-[10.5px] font-bold uppercase tracking-wider text-brand-ink">
+                    1-Click Brief Personas
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {DEMO_PERSONAS.map((persona) => {
+                      const isSelected = activePersonaId === persona.id;
+                      return (
+                        <button
+                          key={persona.id}
+                          type="button"
+                          onClick={() => {
+                            onLoadPersona(persona);
+                            setMenuOpen(false);
+                          }}
+                          className={`w-full text-left px-3 py-2.5 rounded-xl border transition-colors cursor-pointer ${
+                            isSelected
+                              ? "border-brand bg-brand-soft"
+                              : "border-transparent hover:bg-canvas"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-extrabold text-ink">
+                              {persona.label}
                             </span>
-                          )}
-                        </div>
-                        <p className="text-[11.5px] text-ink-2 mt-0.5 leading-snug">
-                          {persona.summary}
-                        </p>
-                      </button>
-                    );
-                  })}
+                            {isSelected && (
+                              <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand text-on-brand">
+                                ACTIVE
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11.5px] text-ink-2 mt-0.5 leading-snug">
+                            {persona.summary}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}

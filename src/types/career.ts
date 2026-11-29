@@ -210,3 +210,17 @@ export interface AuthUserProfile {
   email: string;
   displayName: string;
 }
+
+export interface SavedUserPersona {
+  id: string;
+  label: string;
+  summary: string;
+  origin: "not-sure-ai" | "manual";
+  updatedAt: string;
+  profile: StudentProfile;
+  exploreData: ExploreResponse | null;
+  calibration: QuizCalibrationSummary | null;
+  plan: CareerPlanResponse | null;
+  completedTaskIds: string[];
+  lastAdjustment: AdjustPlanResponse | null;
+}
