@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import type {
+  AdjustPlanResponse,
+  CareerPlanResponse,
   DemoPersona,
   ExploreResponse,
   ExploreRoleRecommendation,
@@ -10,14 +11,15 @@ import type {
   QuizCalibrationSummary,
   StudentProfile,
 } from "@/types/career";
-import { getProfileRoleLabel } from "@/data/roles";
 import { Navbar } from "@/components/Navbar";
 import { OnboardingForm } from "@/components/OnboardingForm";
 import { ProfilePill } from "@/components/ProfilePill";
 import { CareerExplorer } from "@/components/CareerExplorer";
 import { MicroQuiz } from "@/components/MicroQuiz";
+import { SkillGapView } from "@/components/SkillGapView";
+import { RoadmapWorkspace } from "@/components/RoadmapWorkspace";
 
-const STORAGE_KEY = "lets-see:workspace:v2";
+const STORAGE_KEY = "lets-see:workspace:v3";
 const WORKSPACE_EVENT = "lets-see:workspace-change";
 
 const DEFAULT_PROFILE: StudentProfile = {
@@ -40,7 +42,10 @@ interface PersistedWorkspace {
   unlockedStage: JourneyStage;
   exploreData: ExploreResponse | null;
   calibration: QuizCalibrationSummary | null;
-  readyForAnalysis: boolean;
+  plan: CareerPlanResponse | null;
+  completedTaskIds: string[];
+  lastAdjustment: AdjustPlanResponse | null;
+  showPlanSections: boolean;
 }
 
 const DEFAULT_WORKSPACE: PersistedWorkspace = {
@@ -51,7 +56,10 @@ const DEFAULT_WORKSPACE: PersistedWorkspace = {
   unlockedStage: 1,
   exploreData: null,
   calibration: null,
-  readyForAnalysis: false,
+  plan: null,
+  completedTaskIds: [],
+  lastAdjustment: null,
+  showPlanSections: false,
 };
 
 let cachedRaw: string | null = null;
@@ -77,7 +85,10 @@ function getWorkspaceSnapshot(): PersistedWorkspace {
       unlockedStage: parsed.unlockedStage ?? 1,
       exploreData: parsed.exploreData ?? null,
       calibration: parsed.calibration ?? null,
-      readyForAnalysis: parsed.readyForAnalysis ?? false,
+      plan: parsed.plan ?? null,
+      completedTaskIds: parsed.completedTaskIds ?? [],
+      lastAdjustment: parsed.lastAdjustment ?? null,
+      showPlanSections: parsed.showPlanSections ?? false,
     };
     return cachedParsed;
   } catch {
@@ -122,8 +133,12 @@ export default function Home() {
 
   const [exploreLoading, setExploreLoading] = useState(false);
   const [exploreError, setExploreError] = useState<string | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
 
   const stageSectionRef = useRef<HTMLDivElement>(null);
+  const gapSectionRef = useRef<HTMLDivElement>(null);
+  const roadmapSectionRef = useRef<HTMLDivElement>(null);
 
   const {
     profile,
@@ -133,19 +148,19 @@ export default function Home() {
     unlockedStage,
     exploreData,
     calibration,
-    readyForAnalysis,
+    plan,
+    completedTaskIds,
+    lastAdjustment,
+    showPlanSections,
   } = workspace;
 
   function updateWorkspace(patch: Partial<PersistedWorkspace>) {
     writeWorkspace({ ...workspace, ...patch });
   }
 
-  function scrollToStageSection() {
+  function scrollToRef(ref: React.RefObject<HTMLDivElement | null>) {
     setTimeout(() => {
-      stageSectionRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     }, 60);
   }
 
@@ -182,6 +197,43 @@ export default function Home() {
     }
   }
 
+  async function runPlanGeneration(
+    targetProfile: StudentProfile,
+    targetCalibration: QuizCalibrationSummary | null
+  ) {
+    setPlanLoading(true);
+    setPlanError(null);
+    try {
+      const res = await fetch("/api/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile: targetProfile,
+          calibration: targetCalibration,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`Plan request failed (${res.status})`);
+      }
+      const data = (await res.json()) as CareerPlanResponse;
+      const latest = getWorkspaceSnapshot();
+      writeWorkspace({
+        ...latest,
+        plan: data,
+        unlockedStage: 3,
+        activeStage: 2,
+        showPlanSections: true,
+        lastAdjustment: null,
+      });
+    } catch (err) {
+      setPlanError(
+        err instanceof Error ? err.message : "Failed to generate skill gap & roadmap"
+      );
+    } finally {
+      setPlanLoading(false);
+    }
+  }
+
   function handleProfileChange(next: StudentProfile) {
     updateWorkspace({ profile: next, activePersonaId: null });
   }
@@ -189,6 +241,8 @@ export default function Home() {
   function handleLoadPersona(persona: DemoPersona) {
     setExploreError(null);
     setExploreLoading(false);
+    setPlanError(null);
+    setPlanLoading(false);
     writeWorkspace({
       profile: persona.profile,
       activePersonaId: persona.id,
@@ -197,7 +251,10 @@ export default function Home() {
       unlockedStage: 1,
       exploreData: null,
       calibration: null,
-      readyForAnalysis: false,
+      plan: null,
+      completedTaskIds: persona.presetCompletedTaskIds ?? [],
+      lastAdjustment: null,
+      showPlanSections: false,
     });
   }
 
@@ -206,20 +263,27 @@ export default function Home() {
     const isNotSure = submitted.targetRoleMode === "not-sure";
 
     writeWorkspace({
+      ...workspace,
       profile: submitted,
       isProfileCollapsed: true,
-      activePersonaId: workspace.activePersonaId,
       activeStage: isCustom ? 2 : 1,
       unlockedStage: isCustom ? 2 : 1,
       exploreData: isNotSure ? workspace.exploreData : null,
       calibration: null,
-      readyForAnalysis: isCustom,
+      plan: null,
+      lastAdjustment: null,
+      showPlanSections: isCustom,
     });
 
     if (isNotSure) {
       void runCareerExplore(submitted);
+      scrollToRef(stageSectionRef);
+    } else if (isCustom) {
+      void runPlanGeneration(submitted, null);
+      scrollToRef(gapSectionRef);
+    } else {
+      scrollToRef(stageSectionRef);
     }
-    scrollToStageSection();
   }
 
   function handleSelectExploredRole(rec: ExploreRoleRecommendation) {
@@ -246,27 +310,62 @@ export default function Home() {
       activeStage: isCustom ? 2 : 1,
       unlockedStage: isCustom ? 2 : 1,
       calibration: null,
-      readyForAnalysis: isCustom,
+      plan: null,
+      lastAdjustment: null,
+      showPlanSections: isCustom,
     });
-    scrollToStageSection();
+
+    if (isCustom) {
+      void runPlanGeneration(nextProfile, null);
+      scrollToRef(gapSectionRef);
+    } else {
+      scrollToRef(stageSectionRef);
+    }
   }
 
   function handleCompleteCalibration(summary: QuizCalibrationSummary) {
     writeWorkspace({
-      ...workspace,
+      ...getWorkspaceSnapshot(),
       calibration: summary,
     });
   }
 
   function handleProceedToAnalysis(summary: QuizCalibrationSummary) {
     writeWorkspace({
-      ...workspace,
+      ...getWorkspaceSnapshot(),
       calibration: summary,
       activeStage: 2,
-      unlockedStage: unlockedStage < 2 ? 2 : unlockedStage,
-      readyForAnalysis: true,
+      unlockedStage: 2,
+      showPlanSections: true,
     });
-    scrollToStageSection();
+    void runPlanGeneration(profile, summary);
+    scrollToRef(gapSectionRef);
+  }
+
+  function handleToggleTask(taskId: string) {
+    const exists = completedTaskIds.includes(taskId);
+    const nextIds = exists
+      ? completedTaskIds.filter((id) => id !== taskId)
+      : [...completedTaskIds, taskId];
+    updateWorkspace({ completedTaskIds: nextIds });
+  }
+
+  function handleApplyAdjustment(adj: AdjustPlanResponse) {
+    if (!plan) return;
+    const nextProfile: StudentProfile = {
+      ...profile,
+      hoursPerWeek: adj.updatedHoursPerWeek,
+    };
+    const nextPlan: CareerPlanResponse = {
+      ...plan,
+      weeks: adj.updatedWeeks,
+    };
+    updateWorkspace({
+      profile: nextProfile,
+      plan: nextPlan,
+      lastAdjustment: adj,
+      activeStage: 3,
+    });
   }
 
   function handleExpandProfile() {
@@ -277,9 +376,12 @@ export default function Home() {
     if (stage === 1) {
       updateWorkspace({ activeStage: 1, isProfileCollapsed: false });
       window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (stage === 2) {
+      updateWorkspace({ activeStage: 2, isProfileCollapsed: true });
+      scrollToRef(gapSectionRef);
     } else {
-      updateWorkspace({ activeStage: stage, isProfileCollapsed: true });
-      scrollToStageSection();
+      updateWorkspace({ activeStage: 3, isProfileCollapsed: true });
+      scrollToRef(roadmapSectionRef);
     }
   }
 
@@ -293,6 +395,9 @@ export default function Home() {
             profile,
             exploreData,
             calibration,
+            plan,
+            completedTaskIds,
+            lastAdjustment,
           },
           null,
           2
@@ -311,6 +416,8 @@ export default function Home() {
   function handleReset() {
     setExploreLoading(false);
     setExploreError(null);
+    setPlanLoading(false);
+    setPlanError(null);
     cachedRaw = null;
     cachedParsed = DEFAULT_WORKSPACE;
     try {
@@ -320,6 +427,25 @@ export default function Home() {
       // ignore
     }
   }
+
+  // Compute live readiness boosted by ticked roadmap tasks
+  const totalTasks = plan ? plan.weeks.flatMap((w) => w.tasks).length : 0;
+  const completedCount = plan
+    ? plan.weeks
+        .flatMap((w) => w.tasks)
+        .filter((t) => completedTaskIds.includes(t.id)).length
+    : 0;
+  const liveReadinessPct = plan
+    ? Math.min(
+        100,
+        plan.readinessPct +
+          (totalTasks > 0
+            ? Math.round(
+                (completedCount / totalTasks) * (100 - plan.readinessPct) * 0.85
+              )
+            : 0)
+      )
+    : 0;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
@@ -334,7 +460,7 @@ export default function Home() {
         canExport={Boolean(profile.education.trim())}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {!isProfileCollapsed ? (
           <OnboardingForm
             profile={profile}
@@ -347,7 +473,7 @@ export default function Home() {
           <>
             <ProfilePill profile={profile} onEdit={handleExpandProfile} />
 
-            <div ref={stageSectionRef} className="space-y-6">
+            <div ref={stageSectionRef} className="space-y-8">
               {/* Step 2: Career Explorer when "Not sure" */}
               {profile.targetRoleMode === "not-sure" && (
                 <CareerExplorer
@@ -360,10 +486,10 @@ export default function Home() {
                 />
               )}
 
-              {/* Step 3: Micro-Diagnostic Quiz when curated role selected and not yet finalized into Stage 2 */}
+              {/* Step 3: Micro-Diagnostic Quiz for curated role */}
               {profile.targetRoleMode === "curated" &&
                 profile.targetRoleId &&
-                !readyForAnalysis && (
+                !showPlanSections && (
                   <MicroQuiz
                     key={profile.targetRoleId}
                     roleId={profile.targetRoleId}
@@ -374,54 +500,37 @@ export default function Home() {
                   />
                 )}
 
-              {/* Stage 2 Handoff Surface (ready for Step 4-8 /api/plan) */}
-              {readyForAnalysis && (
-                <div className="bg-white border border-[#E5DFD3] rounded-2xl p-6 shadow-xs space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-1.5">
-                      <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-md bg-[#CCFBF1] text-[#0F766E]">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>
-                          {profile.targetRoleMode === "custom"
-                            ? "AI-generated plan, not from our curated bank · Quiz skipped"
-                            : calibration?.skipped
-                            ? "Steps 1–3 Ready · Using Self-Rated Baseline"
-                            : `Steps 1–3 Complete · Calibrated (${calibration?.totalCorrect ?? 0}/${calibration?.totalQuestions ?? 5})`}
-                        </span>
-                      </div>
-                      <h2 className="text-xl font-extrabold text-[#111827] flex items-center gap-2">
-                        <Sparkles className="w-5 h-5 text-[#D97706]" />
-                        <span>Target: {getProfileRoleLabel(profile)}</span>
-                      </h2>
-                      <p className="text-sm text-[#4B5563]">
-                        {calibration?.overallWhy ||
-                          `Ready to generate skill gaps, weekly roadmap (${profile.hoursPerWeek} hrs/wk × ${profile.timelineWeeks} wks), and projects via /api/plan.`}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 shrink-0">
-                      {profile.targetRoleMode === "curated" && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            updateWorkspace({ readyForAnalysis: false, activeStage: 1 })
-                          }
-                          className="px-3.5 py-2.5 rounded-xl border border-[#E5DFD3] bg-white hover:border-[#111827] text-xs font-bold text-[#111827] cursor-pointer"
-                        >
-                          Review Quiz
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleExpandProfile}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-[#1F2937] text-white text-xs sm:text-sm font-bold cursor-pointer"
-                      >
-                        <span>Edit Profile</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </div>
+              {/* Stage 2 (Skill Gap & Readiness) + Stage 3 (Roadmap, Projects, Progress, Adjust) */}
+              {showPlanSections && (
+                <>
+                  <div ref={gapSectionRef} className="scroll-mt-24">
+                    <SkillGapView
+                      loading={planLoading}
+                      plan={plan}
+                      error={planError}
+                      liveReadinessPct={liveReadinessPct}
+                      onRetry={() => void runPlanGeneration(profile, calibration)}
+                      onJumpToRoadmap={() => {
+                        updateWorkspace({ activeStage: 3 });
+                        scrollToRef(roadmapSectionRef);
+                      }}
+                    />
                   </div>
-                </div>
+
+                  {plan && !planLoading && (
+                    <div ref={roadmapSectionRef} className="scroll-mt-24">
+                      <RoadmapWorkspace
+                        profile={profile}
+                        plan={plan}
+                        completedTaskIds={completedTaskIds}
+                        liveReadinessPct={liveReadinessPct}
+                        lastAdjustment={lastAdjustment}
+                        onToggleTask={handleToggleTask}
+                        onApplyAdjustment={handleApplyAdjustment}
+                      />
+                    </div>
+                  )}
+                </>
               )}
             </div>
           </>

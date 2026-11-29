@@ -51,7 +51,7 @@ export interface ResourceLink {
 export interface RoleSkillSpec {
   name: string;
   targetLevel: SkillLevel;
-  weight: number; // 1-3 importance
+  weight: number;
   resource: ResourceLink;
   tomorrowTask: string;
 }
@@ -114,4 +114,75 @@ export interface QuizCalibrationSummary {
   answers: Record<string, number>;
   calibratedSkills: CalibratedSkillResult[];
   overallWhy: string;
+}
+
+export interface GapSkillHave {
+  name: string;
+  level: SkillLevel;
+  why: string;
+}
+
+export interface GapSkillPartial {
+  name: string;
+  targetLevel: SkillLevel;
+  why: string;
+}
+
+export interface GapSkillMissing {
+  name: string;
+  priorityRank: number;
+  targetLevel: SkillLevel;
+  why: string;
+}
+
+export interface TomorrowAction {
+  title: string;
+  description: string;
+  estimatedMinutes: number;
+  resourceLabel: string;
+  resourceUrl: string;
+}
+
+export interface RoadmapTask {
+  id: string;
+  title: string;
+  estimatedHours: number;
+  resourceLabel: string;
+  resourceUrl: string;
+}
+
+export interface RoadmapBlock {
+  id: string;
+  range: string;
+  focus: string;
+  hoursPerWeek: number;
+  totalHours: number;
+  milestone: string;
+  tasks: RoadmapTask[];
+}
+
+export interface CareerPlanResponse {
+  roleTitle: string;
+  isCustomRole: boolean;
+  readinessPct: number;
+  readinessHeadline: string;
+  readinessSummary: string;
+  why: string;
+  tomorrowAction: TomorrowAction;
+  skillsHave: GapSkillHave[];
+  skillsPartial: GapSkillPartial[];
+  skillsMissing: GapSkillMissing[];
+  weeks: RoadmapBlock[];
+  projects: ProjectTemplate[];
+  source: "gemini" | "fallback" | "cache";
+  modelUsed?: string;
+}
+
+export interface AdjustPlanResponse {
+  summaryOfChanges: string;
+  why: string;
+  updatedHoursPerWeek: number;
+  updatedWeeks: RoadmapBlock[];
+  source: "gemini" | "fallback";
+  modelUsed?: string;
 }
