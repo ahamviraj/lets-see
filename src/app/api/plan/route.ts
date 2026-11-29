@@ -363,11 +363,29 @@ MANDATORY RULES:
       validate: (raw) => PlanJsonSchema.parse(raw),
     });
 
+    const prefix =
+      profile.targetRoleId === "full-stack-developer"
+        ? "fs"
+        : profile.targetRoleId === "ai-ml-engineer"
+        ? "aiml"
+        : profile.targetRoleId === "data-scientist-analyst"
+        ? "ds"
+        : "custom";
+
+    const normalizedWeeks = data.weeks.map((block, bIdx) => ({
+      ...block,
+      id: `${prefix}-w${bIdx + 1}`,
+      tasks: block.tasks.map((task, tIdx) => ({
+        ...task,
+        id: `${prefix}-w${bIdx + 1}-t${tIdx + 1}`,
+      })),
+    }));
+
     const result: CareerPlanResponse = {
       roleTitle,
       isCustomRole,
       ...data,
-      weeks: clampBlockHours(data.weeks, profile.hoursPerWeek),
+      weeks: clampBlockHours(normalizedWeeks, profile.hoursPerWeek),
       source: "gemini",
       modelUsed,
     };

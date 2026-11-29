@@ -7,7 +7,7 @@
 An AI-Powered Career Development Platform that turns career confusion into a calibrated, time-budgeted, and adaptable learning journey.
 
 > **Demo Video (Google Drive):** `[TODO: Add public "Anyone with the link" Google Drive video URL before 8:15 PM]`  
-> **Live App (Vercel):** `[TODO: Add deployed Vercel URL]`
+> **Live App (Vercel):** [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/)
 
 ---
 

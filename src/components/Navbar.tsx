@@ -17,10 +17,10 @@ interface NavbarProps {
   canExport: boolean;
 }
 
-const STEPS: { stage: JourneyStage; label: string }[] = [
-  { stage: 1, label: "Where do I stand?" },
-  { stage: 2, label: "What do I need?" },
-  { stage: 3, label: "What do I do next?" },
+const STEPS: { stage: JourneyStage; label: string; shortLabel: string }[] = [
+  { stage: 1, label: "Where do I stand?", shortLabel: "Stand" },
+  { stage: 2, label: "What do I need?", shortLabel: "Need" },
+  { stage: 3, label: "What do I do next?", shortLabel: "Next" },
 ];
 
 export function Navbar({
@@ -48,14 +48,14 @@ export function Navbar({
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#E5DFD3]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
         {/* Brand Lockup */}
         <button
           type="button"
           onClick={() => onSelectStage(1)}
-          className="flex items-center gap-3 text-left group cursor-pointer"
+          className="flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer shrink-0"
         >
-          <div className="w-10 h-10 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3] p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#D97706] transition-colors">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3] p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#D97706] transition-colors">
             <Image
               src="/brand/logo-mark.svg"
               alt="Let's See logo"
@@ -65,10 +65,10 @@ export function Navbar({
             />
           </div>
           <div>
-            <div className="text-lg font-extrabold tracking-tight text-[#111827] leading-tight">
+            <div className="text-base sm:text-lg font-extrabold tracking-tight text-[#111827] leading-tight">
               Let&apos;s See
             </div>
-            <div className="text-xs font-semibold text-[#D97706] leading-tight">
+            <div className="text-[11px] sm:text-xs font-semibold text-[#D97706] leading-tight">
               What will you do next?
             </div>
           </div>
@@ -77,9 +77,9 @@ export function Navbar({
         {/* Pinned 3-Question Stepper */}
         <nav
           aria-label="Career journey progress"
-          className="order-3 lg:order-2 w-full lg:w-auto flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0"
+          className="order-3 lg:order-2 w-full lg:w-auto grid grid-cols-3 lg:flex items-center gap-1.5 sm:gap-2"
         >
-          {STEPS.map(({ stage, label }) => {
+          {STEPS.map(({ stage, label, shortLabel }) => {
             const isActive = activeStage === stage;
             const isDone = stage < activeStage || (stage < unlockedStage && !isActive);
             const isUnlocked = stage <= unlockedStage;
@@ -104,14 +104,15 @@ export function Navbar({
                 type="button"
                 disabled={!isUnlocked}
                 onClick={() => isUnlocked && onSelectStage(stage)}
-                className={`shrink-0 flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-bold transition-all ${pillStyle}`}
+                className={`flex items-center justify-center lg:justify-start gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-bold transition-all ${pillStyle}`}
               >
                 <span
-                  className={`font-mono text-[11px] font-bold w-5 h-5 rounded-full inline-flex items-center justify-center ${badgeStyle}`}
+                  className={`font-mono text-[10px] sm:text-[11px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full inline-flex items-center justify-center shrink-0 ${badgeStyle}`}
                 >
                   {stage}
                 </span>
-                <span>{label}</span>
+                <span className="sm:hidden truncate">{shortLabel}</span>
+                <span className="hidden sm:inline whitespace-nowrap">{label}</span>
               </button>
             );
           })}
