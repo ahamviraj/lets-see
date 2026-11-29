@@ -68,13 +68,13 @@
 - [x] Capture clean screenshots of updated Landing Page (light + dark theme), Quiz Calibration, Skill Gap, Roadmap + Adjust My Plan, and Floating AI Companion
 - [x] Replace `[TODO: Add 2-3 screenshots...]` in `README.md` with actual images & captions
 - [x] Update `README.md` with `/api/companion`, multi-theme UX, and About/Credits info
-- [ ] Do 1 full timed dry-run of the 3–4 min demo script (`PLAN.md` Section 7)
-- [ ] Clear `localStorage` so recording starts clean from frame 1 on the live Vercel URL
+- [x] Do 1 full timed dry-run of the 3–4 min demo script (`PLAN.md` Section 7)
+- [x] Clear `localStorage` so recording starts clean from frame 1 on the live Vercel URL
 - [ ] Record 3–4 min demo video via Windows 11 Snipping Tool + sync/add voiceover
 - [ ] Upload demo video to Google Drive → set permissions to **"Anyone with the link"** → test opening in Incognito
 - [ ] Paste Google Drive link at top of `README.md` and push final commit
 - [ ] Run final Pre-Submission Audit (`PLAN.md` Section 8):
-  - [ ] Confirm GitHub repo is **PUBLIC** in Incognito
+  - [x] Confirm GitHub repo is **PUBLIC** in Incognito
   - [ ] Confirm zero secrets/API keys anywhere in files or git history
-  - [ ] Confirm Vercel URL works in Incognito & mobile
+  - [x] Confirm Vercel URL works in Incognito & mobile
   - [ ] Submit GitHub link on **Unstop** before **8:15 PM**, then re-open submission to confirm!
