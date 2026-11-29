@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   Check,
   Compass,
@@ -30,6 +31,7 @@ interface OnboardingFormProps {
   activePersonaId: string | null;
   onChange: (next: StudentProfile) => void;
   onLoadPersona: (persona: DemoPersona) => void;
+  onBackToHome?: () => void;
   onSubmit: (submitted: StudentProfile) => void;
 }
 
@@ -40,6 +42,7 @@ export function OnboardingForm({
   activePersonaId,
   onChange,
   onLoadPersona,
+  onBackToHome,
   onSubmit,
 }: OnboardingFormProps) {
   const [customInterest, setCustomInterest] = useState("");
@@ -180,9 +183,21 @@ export function OnboardingForm({
       {/* Section Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-brand-soft text-brand-ink border border-brand-border mb-2">
-            Step 01 · Honest Baseline
-          </span>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="inline-block font-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-brand-soft text-brand-ink border border-brand-border">
+              Step 01 · Honest Baseline
+            </span>
+            {onBackToHome && (
+              <button
+                type="button"
+                onClick={onBackToHome}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-subtle bg-surface hover:border-brand text-xs font-bold text-ink-2 hover:text-ink transition-colors cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Home</span>
+              </button>
+            )}
+          </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-ink">
             Where do you stand today?
           </h1>

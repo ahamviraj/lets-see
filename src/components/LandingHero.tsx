@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { ArrowRight, Sparkles, Zap, BrainCircuit, TrendingUp } from "lucide-react";
+import { BrandLogoMark } from "@/components/BrandLogoMark";
 import type { DemoPersona } from "@/types/career";
 import { DEMO_PERSONAS } from "@/data/roles";
 
@@ -194,12 +194,7 @@ export function LandingHero({ onStartPlan, onLoadPersona }: LandingHeroProps) {
               <div className="hover-lift relative bg-surface border border-subtle rounded-3xl p-6 shadow-lg hover:shadow-xl space-y-5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Image
-                      src="/brand/logo-mark.svg"
-                      alt="Let's See"
-                      width={22}
-                      height={22}
-                    />
+                    <BrandLogoMark size={22} />
                     <span className="text-sm font-extrabold text-ink">
                       Let&apos;s See
                     </span>

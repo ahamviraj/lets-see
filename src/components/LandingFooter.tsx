@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { ExternalLink } from "lucide-react";
+import { BrandLogoMark } from "@/components/BrandLogoMark";
 
 export function LandingFooter() {
   return (
@@ -10,12 +10,7 @@ export function LandingFooter() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-canvas border border-subtle p-1 flex items-center justify-center">
-              <Image
-                src="/brand/logo-mark.svg"
-                alt="Let's See logo"
-                width={22}
-                height={22}
-              />
+              <BrandLogoMark size={22} />
             </div>
             <div>
               <div className="text-sm font-extrabold text-ink leading-tight">

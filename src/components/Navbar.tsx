@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
 import {
   BookmarkPlus,
   ChevronDown,
@@ -20,6 +19,7 @@ import type {
 } from "@/types/career";
 import { DEMO_PERSONAS } from "@/data/roles";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { BrandLogoMark } from "@/components/BrandLogoMark";
 
 interface NavbarProps {
   activeStage: JourneyStage;
@@ -91,13 +91,7 @@ export function Navbar({
           className="order-1 flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer shrink-0"
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-canvas border border-subtle p-1.5 flex items-center justify-center shrink-0 group-hover:border-brand transition-colors">
-            <Image
-              src="/brand/logo-mark.svg"
-              alt="Let's See logo"
-              width={28}
-              height={28}
-              priority
-            />
+            <BrandLogoMark size={26} />
           </div>
           <div>
             <div className="text-sm sm:text-lg font-extrabold tracking-tight text-ink leading-tight">

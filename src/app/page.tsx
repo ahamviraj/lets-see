@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Image from "next/image";
 import { LogIn } from "lucide-react";
 import type {
   AdjustPlanResponse,
@@ -33,6 +32,7 @@ import { HomeFaq } from "@/components/HomeFaq";
 import { LandingFooter } from "@/components/LandingFooter";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { BrandLogoMark } from "@/components/BrandLogoMark";
 import { FloatingAICompanion } from "@/components/FloatingAICompanion";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { AuthModal } from "@/components/AuthModal";
@@ -1018,12 +1018,7 @@ export default function Home() {
               className="order-1 flex items-center gap-2.5 shrink-0 group"
             >
               <div className="w-9 h-9 rounded-xl bg-canvas border border-subtle group-hover:border-brand transition-colors p-1.5 flex items-center justify-center">
-                <Image
-                  src="/brand/logo-mark.svg"
-                  alt="Let's See logo"
-                  width={22}
-                  height={22}
-                />
+                <BrandLogoMark size={22} />
               </div>
               <div>
                 <div className="text-sm sm:text-base font-extrabold tracking-tight text-ink leading-tight">
@@ -1178,6 +1173,7 @@ export default function Home() {
               activePersonaId={activePersonaId}
               onChange={handleProfileChange}
               onLoadPersona={handleLoadPersona}
+              onBackToHome={handleGoHome}
               onSubmit={handleSubmitOnboarding}
             />
           </div>
