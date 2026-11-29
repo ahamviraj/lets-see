@@ -50,7 +50,7 @@ Students trying to break into tech face three pains:
 
 Every AI model, API, framework, and third-party service used in this project:
 - **Framework:** Next.js (App Router), React, TypeScript, Tailwind CSS
-- **AI Model & SDK:** Google Gemini API (`gemini-2.5-flash`) via official `@google/genai` server-side SDK
+- **AI Model & SDK:** Google Gemini API (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-4-hydrogen` fallback chain) via official `@google/genai` server-side SDK
 - **Hosting:** Vercel (Serverless API Routes)
 - **Persistence:** Browser `localStorage` + JSON Export/Import *(optional Supabase Postgres if enabled at 4:00 PM gate)*
 

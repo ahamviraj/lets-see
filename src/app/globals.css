@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FAF8F5;
+  --surface: #FFFFFF;
+  --border-warm: #E5DFD3;
+  --foreground: #111827;
+  --accent-amber: #D97706;
+  --accent-teal: #0F766E;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border-warm: var(--border-warm);
+  --color-foreground: var(--foreground);
+  --color-amber-brand: var(--accent-amber);
+  --color-teal-brand: var(--accent-teal);
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

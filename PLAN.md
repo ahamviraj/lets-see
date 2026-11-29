@@ -13,7 +13,7 @@
 | **Name** | **Let's See** |
 | **Tagline** | *"What will you do next?"* |
 | **Stack & Hosting** | Next.js (App Router + Tailwind CSS) on Vercel |
-| **AI Engine** | Google Gemini (`gemini-2.5-flash` / verify `gemini-flash-latest` from `AI_STUDIO.txt`) via server-side API routes |
+| **AI Engine** | Google Gemini (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-4-hydrogen` fallback chain, verified on free tier) via server-side API routes |
 | **Color Palette** | **Warm Daylight Studio** — Canvas `#FAF8F5`, Cards `#FFFFFF`, Ink `#111827`, Primary Accent `#D97706` (Amber), Secondary/Progress `#0F766E` (Teal) |
 | **Typography** | `Plus Jakarta Sans` (UI & headings) + `JetBrains Mono` (percentages, skill badges, hour budgets) |
 | **Layout** | Single-page progressive reveal with a pinned 3-question stepper at the top:<br>**1. Where do I stand?** → **2. What do I need?** → **3. What do I do next?** |
