@@ -5,6 +5,8 @@ import Image from "next/image";
 import type {
   AdjustPlanResponse,
   CareerPlanResponse,
+  CompanionActionType,
+  CuratedRoleId,
   DemoPersona,
   ExploreResponse,
   ExploreRoleRecommendation,
@@ -24,7 +26,8 @@ import { HowItWorks } from "@/components/HowItWorks";
 import { LandingFooter } from "@/components/LandingFooter";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
-import { getProfileRoleLabel } from "@/data/roles";
+import { FloatingAICompanion } from "@/components/FloatingAICompanion";
+import { DEMO_PERSONAS, getProfileRoleLabel } from "@/data/roles";
 
 // Upgraded to v4 to avoid stale v3 shape (view field added)
 const STORAGE_KEY = "lets-see:workspace:v4";
@@ -289,6 +292,89 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
+  function handleCompanionAction(
+    actionType: CompanionActionType,
+    payload?: string
+  ) {
+    if (actionType === "load-persona" && payload) {
+      const found = DEMO_PERSONAS.find((p) => p.id === payload);
+      if (found) {
+        handleLoadPersona(found);
+        return;
+      }
+    }
+
+    if (actionType === "start-not-sure") {
+      const nextProfile: StudentProfile = {
+        ...profile,
+        targetRoleMode: "not-sure",
+        targetRoleId: undefined,
+      };
+      if (nextProfile.education.trim()) {
+        writeWorkspace({
+          ...workspace,
+          view: "workspace",
+          profile: nextProfile,
+          isProfileCollapsed: true,
+          activeStage: 1,
+          unlockedStage: 1,
+          calibration: null,
+          plan: null,
+          lastAdjustment: null,
+          showPlanSections: false,
+        });
+        void runCareerExplore(nextProfile);
+        scrollToRef(stageSectionRef);
+      } else {
+        writeWorkspace({
+          ...workspace,
+          view: "workspace",
+          profile: nextProfile,
+          isProfileCollapsed: false,
+          activeStage: 1,
+        });
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      return;
+    }
+
+    if (actionType === "select-curated-role" && payload) {
+      const roleId = payload as CuratedRoleId;
+      const nextProfile: StudentProfile = {
+        ...profile,
+        targetRoleMode: "curated",
+        targetRoleId: roleId,
+        customRole: "",
+      };
+      writeWorkspace({
+        ...workspace,
+        view: "workspace",
+        profile: nextProfile,
+        isProfileCollapsed: Boolean(nextProfile.education.trim()),
+        activeStage: 1,
+        unlockedStage: 1,
+        calibration: null,
+        plan: null,
+        lastAdjustment: null,
+        showPlanSections: false,
+      });
+      if (nextProfile.education.trim()) {
+        scrollToRef(stageSectionRef);
+      } else {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      return;
+    }
+
+    writeWorkspace({
+      ...workspace,
+      view: "workspace",
+      isProfileCollapsed: false,
+      activeStage: 1,
+    });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
   // ── Profile & Workspace handlers ──
 
   function handleProfileChange(next: StudentProfile) {
@@ -506,6 +592,14 @@ export default function Home() {
       )
     : 0;
 
+  const companionWidget = (
+    <FloatingAICompanion
+      view={view}
+      profile={profile}
+      onExecuteAction={handleCompanionAction}
+    />
+  );
+
   // ── LANDING VIEW ──
   if (view === "landing") {
     return (
@@ -567,6 +661,7 @@ export default function Home() {
         </main>
 
         <LandingFooter />
+        {companionWidget}
       </div>
     );
   }
@@ -662,6 +757,7 @@ export default function Home() {
           </>
         )}
       </main>
+      {companionWidget}
     </div>
   );
 }

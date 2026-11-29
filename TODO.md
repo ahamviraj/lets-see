@@ -33,10 +33,10 @@
 - [x] Migrate hardcoded hex colors (~197 occurrences) across all `src/components/*.tsx` and `src/app/page.tsx` to semantic theme tokens (including SVG progress rings & chart fills)
 - [x] Update `YEAR_OPTIONS` in `src/data/roles.ts` with `"Middle School (~Class 8)"`, `"Secondary (Class 9–10)"`, and `"Senior Secondary (Class 11–12)"`
 
-### Step C — Scoped Floating AI Companion (`Ask Let's See`)
-- [ ] Add `POST /api/companion` route with Zod schema, Gemini fallback chain, profile-hash cache, and deterministic quick-answer fallback
-- [ ] Build bottom-right Floating AI Button + dismissible whisper badge (`FloatingAICompanion.tsx`) inspired by Sapia.ai Phai FAB
-- [ ] Build structured AI response drawer (4 instant starter chips, custom input, Answer + `why` + tips + 1-click Action CTA jumping straight into Onboarding/Persona/Role/Explorer)
+### Step C — Scoped Floating AI Companion (`Ask Let's See`) (`✅ Done`)
+- [x] Add `POST /api/companion` route with Zod schema, Gemini fallback chain, profile-hash cache, and deterministic quick-answer fallback
+- [x] Build bottom-right Floating AI Button + dismissible whisper badge (`FloatingAICompanion.tsx`) inspired by Sapia.ai Phai FAB
+- [x] Build structured AI response drawer (4 instant starter chips, custom input, Answer + `why` + tips + 1-click Action CTA jumping straight into Onboarding/Persona/Role/Explorer)
 
 ### Step D — Enhanced Home Bento Cards, Live Track Sampler, FAQ & About Viraj
 - [ ] Update Home header (`Logo · Theme Swatches · About jump link · Start My Plan →`)

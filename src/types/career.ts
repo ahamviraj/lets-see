@@ -186,3 +186,21 @@ export interface AdjustPlanResponse {
   source: "gemini" | "fallback";
   modelUsed?: string;
 }
+
+export type CompanionActionType =
+  | "open-onboarding"
+  | "start-not-sure"
+  | "select-curated-role"
+  | "load-persona";
+
+export interface CompanionCardResponse {
+  title: string;
+  answer: string;
+  why: string;
+  tips: string[];
+  actionLabel: string;
+  actionType: CompanionActionType;
+  actionPayload?: string;
+  source: "gemini" | "fallback" | "cache" | "preset";
+  modelUsed?: string;
+}
