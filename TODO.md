@@ -45,10 +45,10 @@
 - [x] Build `AboutAuthor.tsx` (`#about` 3-layer card with GitHub avatar, Viraj Dayal, ~16 · Lucknow · NIOS PCM Fresher, skills, GitHub bio quote, 1-line mission, tech strip, GitHub/Repo/Email/Instagram links)
 - [x] Build `HomeFaq.tsx` (accessible accordion covering zero-login, data privacy, custom roles, and missed weeks)
 
-### Step E — QA, Build & 5-Minute Live Preview (`⏳ Previewing`)
+### Step E — QA, Build & 5-Minute Live Preview (`✅ Done`)
 - [x] Run `npm run lint` (0 errors, 0 warnings)
 - [x] Run `npm run build` cleanly
-- [ ] Verify desktop (`1280px`) and mobile (`390px`) zero overflow & zero console errors across all themes
+- [x] Verify desktop (`1280px`) and mobile (`390px`) zero overflow & zero console errors across all themes
 - [x] Test Floating AI Companion fallback + live Gemini call + workspace handoff CTA
 - [x] Commit & push all Phase 2 changes to `origin/main` and confirm Vercel production deploy
 
