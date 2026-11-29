@@ -98,13 +98,13 @@ export function FloatingAICompanion({
   const showWhisper = view === "landing" && !open && !whisperDismissed;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 flex flex-col items-end gap-3">
       {/* Structured Scoped AI Card Drawer */}
       {open && (
         <div
           role="dialog"
           aria-label="Ask Let's See AI Career Companion"
-          className="w-[calc(100vw-2rem)] sm:w-[410px] max-h-[82vh] flex flex-col bg-surface border border-subtle rounded-3xl shadow-2xl overflow-hidden"
+          className="w-[calc(100vw-2.75rem)] sm:w-[410px] max-h-[82vh] flex flex-col bg-surface border border-subtle rounded-3xl shadow-2xl overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="px-5 py-4 border-b border-subtle bg-gradient-to-r from-brand-soft/65 via-surface to-progress-soft/45 flex items-center justify-between gap-3">

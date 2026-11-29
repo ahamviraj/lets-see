@@ -108,7 +108,7 @@ export function Navbar({
                 type="button"
                 disabled={!isUnlocked}
                 onClick={() => isUnlocked && onSelectStage(stage)}
-                className={`flex items-center justify-center lg:justify-start gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-1.5 rounded-full border text-xs sm:text-sm font-bold transition-all ${pillStyle}`}
+                className={`flex items-center justify-center lg:justify-start gap-1.5 px-2 lg:px-2.5 xl:px-3.5 py-1.5 rounded-full border text-xs xl:text-sm font-bold transition-all ${pillStyle}`}
               >
                 <span
                   className={`font-mono text-[10px] sm:text-[11px] font-bold w-4 h-4 sm:w-5 sm:h-5 rounded-full inline-flex items-center justify-center shrink-0 ${badgeStyle}`}
@@ -140,8 +140,8 @@ export function Navbar({
               className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-subtle bg-surface hover:border-brand text-xs sm:text-sm font-bold text-ink transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-brand" />
-              <span className="sm:hidden">Personas</span>
-              <span className="hidden sm:inline">Demo Personas</span>
+              <span className="xl:hidden">Personas</span>
+              <span className="hidden xl:inline">Demo Personas</span>
               <ChevronDown className="w-3.5 h-3.5 text-ink-muted" />
             </button>
 
@@ -193,10 +193,11 @@ export function Navbar({
             onClick={onExportJson}
             disabled={!canExport}
             title="Export current profile and plan as JSON"
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-subtle bg-surface hover:border-ink disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-ink transition-colors cursor-pointer"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-subtle bg-surface hover:border-ink disabled:opacity-45 disabled:cursor-not-allowed text-xs sm:text-sm font-bold text-ink transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Export JSON</span>
+            <span className="hidden 2xl:inline">Export JSON</span>
+            <span className="2xl:hidden">JSON</span>
           </button>
 
           <button
