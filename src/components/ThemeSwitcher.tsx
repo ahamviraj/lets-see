@@ -42,13 +42,15 @@ export function ThemeSwitcher({ compact = false }: ThemeSwitcherProps) {
                 background: `linear-gradient(135deg, ${t.swatchBg} 50%, ${t.swatchAccent} 50%)`,
               }}
             />
-            <span
-              className={`text-[11px] font-bold hidden xl:inline ${
-                isActive ? "text-ink" : "text-ink-muted group-hover:text-ink"
-              }`}
-            >
-              {t.shortName}
-            </span>
+            {!compact && (
+              <span
+                className={`text-[11px] font-bold hidden xl:inline ${
+                  isActive ? "text-ink" : "text-ink-muted group-hover:text-ink"
+                }`}
+              >
+                {t.shortName}
+              </span>
+            )}
           </button>
         );
       })}

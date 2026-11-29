@@ -68,10 +68,10 @@ export function Navbar({
             />
           </div>
           <div>
-            <div className="text-base sm:text-lg font-extrabold tracking-tight text-ink leading-tight">
+            <div className="text-sm sm:text-lg font-extrabold tracking-tight text-ink leading-tight">
               Let&apos;s See
             </div>
-            <div className="text-[11px] sm:text-xs font-semibold text-brand leading-tight">
+            <div className="hidden sm:block text-[11px] sm:text-xs font-semibold text-brand leading-tight">
               What will you do next?
             </div>
           </div>
@@ -131,21 +131,22 @@ export function Navbar({
         </div>
 
         {/* Right Actions: Persistent Demo Personas + Export + Reset */}
-        <div className="order-2 lg:order-4 flex items-center gap-2">
+        <div className="order-2 lg:order-4 flex items-center gap-1.5 sm:gap-2">
           <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-expanded={menuOpen}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-subtle bg-surface hover:border-brand text-xs sm:text-sm font-bold text-ink transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-subtle bg-surface hover:border-brand text-xs sm:text-sm font-bold text-ink transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5 text-brand" />
-              <span>Demo Personas</span>
+              <span className="sm:hidden">Personas</span>
+              <span className="hidden sm:inline">Demo Personas</span>
               <ChevronDown className="w-3.5 h-3.5 text-ink-muted" />
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 mt-2 w-80 bg-surface border border-subtle rounded-2xl shadow-lg p-2 z-50">
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-surface border border-subtle rounded-2xl shadow-lg p-2 z-50">
                 <div className="px-2.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-brand-ink">
                   1-Click Brief Personas
                 </div>
