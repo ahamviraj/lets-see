@@ -31,7 +31,7 @@
 
 > [!IMPORTANT]
 > **Live Preview (Vercel):** [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/)  
-> **Demo Video (Google Drive):** `[TODO: TODO: will be added soon.]`
+> **Demo Video (Google Drive):** [Watch Demo Video on Google Drive](https://drive.google.com/file/d/15V4NAV6PVXeLLlFDQz12aixVEzwJRXoQ/view?usp=sharing)
 
 ---
 
@@ -188,7 +188,7 @@ flowchart LR
 | Resource | Link |
 | :--- | :--- |
 | **Live Deployed App (Vercel)** | [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/) |
-| **Demo Video (Google Drive)** | `[TODO: will be added soon.]` |
+| **Demo Video (Google Drive)** | [Watch Demo Video on Google Drive](https://drive.google.com/file/d/15V4NAV6PVXeLLlFDQz12aixVEzwJRXoQ/view?usp=sharing) |
 
 <div align="center">
   <sub>Built by <strong>Viraj Dayal</strong> (<a href="https://github.com/ahamviraj">@ahamviraj</a>)</sub>
