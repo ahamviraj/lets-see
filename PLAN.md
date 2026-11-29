@@ -49,6 +49,12 @@ Each curated role JSON entry must include:
 
 ## 3. Feature Build Order (Step-by-Step)
 
+0. **Step 0 — Dedicated Home / Landing Page** (`/` entry view)
+   - **Architecture:** Dedicated Landing Hero view at `/` that smoothly transitions into the 3-step interactive workspace on CTA click (`"Start My Plan →"` or 1-click Demo Persona); clicking the **"Let's See"** logo in the navbar returns home without losing saved progress.
+   - **Returning Users:** Always land cleanly on the Landing Hero with a crisp **"Resume your saved plan →"** banner at the top whenever `localStorage` holds an existing profile/plan (keeps demo recordings clean from frame 1).
+   - **Above-the-Fold Editorial Split Hero:** Headline (*"Stop guessing. See where you stand — and what to do next."*), 2 CTAs (`"Start My Plan →"` + `"Try Demo Persona"`), and a right-side Warm Daylight live UI preview card (Readiness ring + `"Why"` snippet + `"Adjust My Plan"` preview).
+   - **Below-the-Fold Value Proof:** 3-Step **"How It Works"** strip mapped 1:1 to Slide 2 (`01 Calibrated 5-Q Check` → `02 Honest Gap + Why` → `03 Adaptive Roadmap`) + 3 Curated Role badges + Custom Role support.
+   - **Footer:** Clean Warm Daylight footer (*"Let's See · UnsaidTalks Hackathon · Powered by Gemini"*) + public GitHub repository link.
 1. **Step 1 — Onboarding & Profile Pill** (`Where do I stand?`)
    - Inputs: Education & Year, Interests, Current Skills + Self-Level (`Beginner` / `Intermediate` / `Advanced`), Weekly Hours (`hrs/week`), Target Timeline (`weeks`), Target Role **or** `"Not sure"`.
    - Collapses into a compact, editable profile pill at the top once submitted.
