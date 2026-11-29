@@ -100,7 +100,7 @@ export function LandingHero({ onStartPlan, onLoadPersona }: LandingHeroProps) {
           <div className="animate-fade-up flex flex-col gap-7">
             <div className="inline-flex w-fit items-center gap-2 px-3.5 py-1.5 rounded-full border border-brand-border bg-brand-soft text-xs font-bold text-brand-ink">
               <Sparkles className="w-3.5 h-3.5 text-brand" />
-              UnsaidTalks Hackathon · Powered by Gemini
+              AI Career Companion · Powered by Gemini
             </div>
 
             <div>

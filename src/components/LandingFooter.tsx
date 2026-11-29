@@ -23,7 +23,7 @@ export function LandingFooter() {
           </div>
 
           <p className="text-xs text-ink-muted text-center">
-            UnsaidTalks AI-Powered Career Hackathon 2026 · Powered by{" "}
+            Calibrated AI Career Companion · Powered by{" "}
             <span className="font-semibold text-brand">Google Gemini</span>
           </p>
 

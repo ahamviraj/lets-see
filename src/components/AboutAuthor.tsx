@@ -37,7 +37,7 @@ export function AboutAuthor() {
         <div className="text-center space-y-2">
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-brand-soft text-brand-ink border border-brand-border">
             <Sparkles className="w-3 h-3 text-brand" />
-            Built Solo · UnsaidTalks Hackathon 2026
+            Built Independently · Student Project
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
             About the Author
@@ -75,7 +75,7 @@ export function AboutAuthor() {
             </div>
 
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase px-3 py-1.5 rounded-xl bg-brand-soft text-brand-ink border border-brand-border self-start sm:self-center">
-              UnsaidTalks 2026 Entry
+              Solo Builder
             </span>
           </div>
 
