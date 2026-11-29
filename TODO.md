@@ -38,19 +38,19 @@
 - [x] Build bottom-right Floating AI Button + dismissible whisper badge (`FloatingAICompanion.tsx`) inspired by Sapia.ai Phai FAB
 - [x] Build structured AI response drawer (4 instant starter chips, custom input, Answer + `why` + tips + 1-click Action CTA jumping straight into Onboarding/Persona/Role/Explorer)
 
-### Step D — Enhanced Home Bento Cards, Live Track Sampler, FAQ & About Viraj
-- [ ] Update Home header (`Logo · Theme Swatches · About jump link · Start My Plan →`)
-- [ ] Build `BentoCapabilities.tsx` (4 cards: 5-Q Calibration Diff, Exact Hour Budget, Live Adjust Simulator, Verified Docs)
-- [ ] Build `CuratedTracksPreview.tsx` (switch AI/ML · Full Stack · Data Science tabs, answer 1 real MCQ live, reveal calibrated `"Why"` snippet + `"Continue Full 5-Q Check →"` CTA)
-- [ ] Build `AboutAuthor.tsx` (`#about` 3-layer card with GitHub avatar, Viraj Dayal, ~16 · Lucknow · NIOS PCM Fresher, skills, GitHub bio quote, 1-line mission, tech strip, GitHub/Repo/Email/Instagram links)
-- [ ] Build `HomeFaq.tsx` (accessible accordion covering zero-login, data privacy, custom roles, and missed weeks)
+### Step D — Enhanced Home Bento Cards, Live Track Sampler, FAQ & About Viraj (`✅ Done`)
+- [x] Update Home header (`Logo · Theme Swatches · About jump link · Start My Plan →`)
+- [x] Build `BentoCapabilities.tsx` (4 cards: 5-Q Calibration Diff, Exact Hour Budget, Live Adjust Simulator, Verified Docs)
+- [x] Build `CuratedTracksPreview.tsx` (switch AI/ML · Full Stack · Data Science tabs, answer 1 real MCQ live, reveal calibrated `"Why"` snippet + `"Continue Full 5-Q Check →"` CTA)
+- [x] Build `AboutAuthor.tsx` (`#about` 3-layer card with GitHub avatar, Viraj Dayal, ~16 · Lucknow · NIOS PCM Fresher, skills, GitHub bio quote, 1-line mission, tech strip, GitHub/Repo/Email/Instagram links)
+- [x] Build `HomeFaq.tsx` (accessible accordion covering zero-login, data privacy, custom roles, and missed weeks)
 
-### Step E — QA, Build & 5-Minute Live Preview (Before 6:00 PM Freeze)
-- [ ] Run `npm run lint` (0 errors, 0 warnings)
-- [ ] Run `npm run build` cleanly
+### Step E — QA, Build & 5-Minute Live Preview (`⏳ Previewing`)
+- [x] Run `npm run lint` (0 errors, 0 warnings)
+- [x] Run `npm run build` cleanly
 - [ ] Verify desktop (`1280px`) and mobile (`390px`) zero overflow & zero console errors across all themes
-- [ ] Test Floating AI Companion fallback + live Gemini call + workspace handoff CTA
-- [ ] Commit & push all Phase 2 changes to `origin/main` and confirm Vercel production deploy
+- [x] Test Floating AI Companion fallback + live Gemini call + workspace handoff CTA
+- [x] Commit & push all Phase 2 changes to `origin/main` and confirm Vercel production deploy
 
 ---
 

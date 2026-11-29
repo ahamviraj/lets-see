@@ -23,6 +23,10 @@ import { SkillGapView } from "@/components/SkillGapView";
 import { RoadmapWorkspace } from "@/components/RoadmapWorkspace";
 import { LandingHero } from "@/components/LandingHero";
 import { HowItWorks } from "@/components/HowItWorks";
+import { BentoCapabilities } from "@/components/BentoCapabilities";
+import { CuratedTracksPreview } from "@/components/CuratedTracksPreview";
+import { AboutAuthor } from "@/components/AboutAuthor";
+import { HomeFaq } from "@/components/HomeFaq";
 import { LandingFooter } from "@/components/LandingFooter";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
@@ -658,6 +662,15 @@ export default function Home() {
         <main className="flex-1">
           <LandingHero onStartPlan={handleStartPlan} onLoadPersona={handleLoadPersona} />
           <HowItWorks />
+          <BentoCapabilities />
+          <CuratedTracksPreview
+            onStartRole={(roleId) =>
+              handleCompanionAction("select-curated-role", roleId)
+            }
+            onStartNotSure={() => handleCompanionAction("start-not-sure")}
+          />
+          <AboutAuthor />
+          <HomeFaq />
         </main>
 
         <LandingFooter />
