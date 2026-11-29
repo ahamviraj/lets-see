@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./public/brand/readme-banner.png" alt="Let's See — What will you do next?" width="100%" />
+</p>
+
 # Let's See — *"What will you do next?"*
 
 An AI-Powered Career Development Platform that turns career confusion into a calibrated, time-budgeted, and adaptable learning journey.
