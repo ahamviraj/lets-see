@@ -70,8 +70,8 @@
 - [x] Update `README.md` with `/api/companion`, multi-theme UX, and About/Credits info
 - [x] Do 1 full timed dry-run of the 3–4 min demo script (`PLAN.md` Section 7)
 - [x] Clear `localStorage` so recording starts clean from frame 1 on the live Vercel URL
-- [ ] Record 3–4 min demo video via Windows 11 Snipping Tool + sync/add voiceover
-- [ ] Upload demo video to Google Drive → set permissions to **"Anyone with the link"** → test opening in Incognito
+- [x] Record 3–4 min demo video via Windows 11 Snipping Tool + sync/add voiceover
+- [x] Upload demo video to Google Drive → set permissions to **"Anyone with the link"** → test opening in Incognito
 - [ ] Paste Google Drive link at top of `README.md` and push final commit
 - [ ] Run final Pre-Submission Audit (`PLAN.md` Section 8):
   - [x] Confirm GitHub repo is **PUBLIC** in Incognito
