@@ -28,7 +28,7 @@ export function HomeFaq() {
   return (
     <section
       id="faq"
-      className="bg-surface border-t border-subtle py-16 sm:py-20"
+      className="bg-surface border-t border-subtle py-16 sm:py-20 scroll-mt-20"
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="text-center space-y-2">
@@ -47,7 +47,11 @@ export function HomeFaq() {
             return (
               <div
                 key={item.q}
-                className="rounded-2xl border border-subtle bg-canvas overflow-hidden transition-colors"
+                className={`rounded-2xl border transition-colors overflow-hidden ${
+                  isOpen
+                    ? "border-brand/50 bg-canvas shadow-xs"
+                    : "border-subtle bg-canvas hover:border-ink/30"
+                }`}
               >
                 <button
                   type="button"
@@ -59,16 +63,24 @@ export function HomeFaq() {
                     {item.q}
                   </span>
                   <ChevronDown
-                    className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-200 ${
+                    className={`w-4 h-4 text-ink-muted shrink-0 transition-transform duration-300 ${
                       isOpen ? "rotate-180 text-brand" : ""
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-ink-2 leading-relaxed border-t border-soft">
-                    {item.a}
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+                    isOpen
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="px-5 pb-4 pt-1 text-xs sm:text-sm text-ink-2 leading-relaxed border-t border-soft">
+                      {item.a}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

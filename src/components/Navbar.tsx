@@ -12,6 +12,7 @@ interface NavbarProps {
   unlockedStage: JourneyStage;
   onSelectStage: (stage: JourneyStage) => void;
   onGoHome: () => void;
+  onGoAbout: () => void;
   activePersonaId: string | null;
   onLoadPersona: (persona: DemoPersona) => void;
   onExportJson: () => void;
@@ -30,6 +31,7 @@ export function Navbar({
   unlockedStage,
   onSelectStage,
   onGoHome,
+  onGoAbout,
   activePersonaId,
   onLoadPersona,
   onExportJson,
@@ -122,12 +124,35 @@ export function Navbar({
           })}
         </nav>
 
-        {/* Compact Theme Swatch Pill */}
+        {/* Navigation + Theme Dropdown */}
         <div className="order-4 lg:order-3 w-full lg:w-auto flex items-center justify-between lg:justify-start gap-2">
-          <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-ink-muted lg:hidden">
-            Theme
-          </span>
-          <ThemeSwitcher compact />
+          <div className="flex items-center gap-1 lg:hidden">
+            <button
+              type="button"
+              onClick={onGoHome}
+              className="px-2 py-1 rounded-lg text-xs font-bold text-ink-2 hover:text-ink hover:bg-muted transition-colors cursor-pointer"
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              onClick={onGoAbout}
+              className="px-2 py-1 rounded-lg text-xs font-bold text-ink-2 hover:text-ink hover:bg-muted transition-colors cursor-pointer"
+            >
+              About
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 ml-auto lg:ml-0">
+            <button
+              type="button"
+              onClick={onGoAbout}
+              className="hidden xl:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-bold text-ink-2 hover:text-ink hover:bg-muted transition-colors cursor-pointer"
+            >
+              About
+            </button>
+            <ThemeSwitcher compact />
+          </div>
         </div>
 
         {/* Right Actions: Persistent Demo Personas + Export + Reset */}
@@ -146,7 +171,7 @@ export function Navbar({
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-surface border border-subtle rounded-2xl shadow-lg p-2 z-50">
+              <div className="animate-scale-in absolute right-0 mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] bg-surface border border-subtle rounded-2xl shadow-xl p-2 z-50">
                 <div className="px-2.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-brand-ink">
                   1-Click Brief Personas
                 </div>

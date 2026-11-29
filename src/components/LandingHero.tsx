@@ -87,17 +87,17 @@ export function LandingHero({ onStartPlan, onLoadPersona }: LandingHeroProps) {
       {/* Subtle theme-aware ambient glow blobs */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-brand-soft/70 blur-3xl"
+        className="animate-float-slow pointer-events-none absolute -top-32 -right-32 w-[520px] h-[520px] rounded-full bg-brand-soft/70 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-20 -left-20 w-[320px] h-[320px] rounded-full bg-progress-soft/50 blur-3xl"
+        className="animate-float-slow pointer-events-none absolute -bottom-20 -left-20 w-[320px] h-[320px] rounded-full bg-progress-soft/50 blur-3xl"
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-18 sm:pb-22">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* ── Left: Editorial Copy ── */}
-          <div className="flex flex-col gap-7">
+          <div className="animate-fade-up flex flex-col gap-7">
             <div className="inline-flex w-fit items-center gap-2 px-3.5 py-1.5 rounded-full border border-brand-border bg-brand-soft text-xs font-bold text-brand-ink">
               <Sparkles className="w-3.5 h-3.5 text-brand" />
               UnsaidTalks Hackathon · Powered by Gemini
@@ -151,7 +151,7 @@ export function LandingHero({ onStartPlan, onLoadPersona }: LandingHeroProps) {
                 </button>
 
                 {personaOpen && (
-                  <div className="absolute left-0 top-full mt-2 w-80 bg-surface border border-subtle rounded-2xl shadow-xl p-2 z-50">
+                  <div className="animate-scale-in absolute left-0 top-full mt-2 w-80 bg-surface border border-subtle rounded-2xl shadow-xl p-2 z-50">
                     <div className="px-2.5 py-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-brand-ink">
                       1-Click Brief Personas
                     </div>
@@ -184,11 +184,14 @@ export function LandingHero({ onStartPlan, onLoadPersona }: LandingHeroProps) {
           </div>
 
           {/* ── Right: Theme-Adaptive Live UI Preview Card ── */}
-          <div className="flex justify-center lg:justify-end">
+          <div
+            className="animate-fade-up flex justify-center lg:justify-end"
+            style={{ animationDelay: "90ms" }}
+          >
             <div className="relative w-full max-w-sm">
               <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-3xl bg-brand/15 border border-brand/25" />
 
-              <div className="relative bg-surface border border-subtle rounded-3xl p-6 shadow-lg space-y-5">
+              <div className="hover-lift relative bg-surface border border-subtle rounded-3xl p-6 shadow-lg hover:shadow-xl space-y-5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Image

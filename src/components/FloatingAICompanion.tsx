@@ -104,7 +104,7 @@ export function FloatingAICompanion({
         <div
           role="dialog"
           aria-label="Ask Let's See AI Career Companion"
-          className="w-[calc(100vw-2.75rem)] sm:w-[410px] max-h-[82vh] flex flex-col bg-surface border border-subtle rounded-3xl shadow-2xl overflow-hidden"
+          className="animate-scale-in w-[calc(100vw-2.75rem)] sm:w-[410px] max-h-[82vh] flex flex-col bg-surface border border-subtle rounded-3xl shadow-2xl overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="px-5 py-4 border-b border-subtle bg-gradient-to-r from-brand-soft/65 via-surface to-progress-soft/45 flex items-center justify-between gap-3">
@@ -198,7 +198,10 @@ export function FloatingAICompanion({
                 <div className="h-9 w-full bg-muted rounded-xl" />
               </div>
             ) : (
-              <div className="rounded-2xl border border-subtle bg-canvas p-4 space-y-3">
+              <div
+                key={`${card.title}-${activeStarterId}`}
+                className="animate-fade-up rounded-2xl border border-subtle bg-canvas p-4 space-y-3"
+              >
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="text-sm font-extrabold text-ink leading-snug">
                     {card.title}
@@ -259,7 +262,7 @@ export function FloatingAICompanion({
       {/* Bottom-Right Trigger Row: Dismissible Whisper + Glowing Orb FAB */}
       <div className="flex items-center gap-2.5">
         {showWhisper && (
-          <div className="hidden sm:inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 rounded-full bg-surface border border-subtle shadow-lg text-xs font-bold text-ink">
+          <div className="animate-scale-in hidden sm:inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 rounded-full bg-surface border border-subtle shadow-lg text-xs font-bold text-ink">
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -278,29 +281,37 @@ export function FloatingAICompanion({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          aria-label={
-            open
-              ? "Close Ask Let's See AI Companion"
-              : "Open Ask Let's See AI Companion"
-          }
-          className="relative w-14 h-14 rounded-full p-[3px] shadow-xl hover:scale-105 active:scale-95 transition-transform cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand"
-          style={{
-            background:
-              "conic-gradient(from 130deg, var(--accent-primary), var(--accent-secondary), var(--accent-primary))",
-          }}
-        >
-          <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-brand">
-            {open ? (
-              <X className="w-5 h-5 text-ink" />
-            ) : (
-              <Sparkles className="w-5 h-5 text-brand" />
-            )}
-          </span>
-        </button>
+        <div className="relative flex items-center justify-center">
+          {!open && (
+            <span
+              aria-hidden
+              className="animate-orb-halo pointer-events-none absolute inset-0 rounded-full bg-brand/35"
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-label={
+              open
+                ? "Close Ask Let's See AI Companion"
+                : "Open Ask Let's See AI Companion"
+            }
+            className="relative w-14 h-14 rounded-full p-[3px] shadow-xl hover:scale-105 active:scale-95 transition-transform cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand"
+            style={{
+              background:
+                "conic-gradient(from 130deg, var(--accent-primary), var(--accent-secondary), var(--accent-primary))",
+            }}
+          >
+            <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-brand">
+              {open ? (
+                <X className="w-5 h-5 text-ink" />
+              ) : (
+                <Sparkles className="w-5 h-5 text-brand" />
+              )}
+            </span>
+          </button>
+        </div>
       </div>
     </div>
   );

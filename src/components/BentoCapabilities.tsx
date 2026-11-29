@@ -22,7 +22,7 @@ export function BentoCapabilities() {
   return (
     <section
       id="features"
-      className="bg-canvas border-t border-subtle py-16 sm:py-20"
+      className="bg-canvas border-t border-subtle py-16 sm:py-20 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="max-w-2xl space-y-2">
@@ -40,7 +40,7 @@ export function BentoCapabilities() {
         {/* 4-Card Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-6 gap-5">
           {/* Card 1: 5-Q Skill Calibration Diff */}
-          <div className="md:col-span-3 bg-surface border border-subtle rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-5 hover:border-brand/60 transition-colors">
+          <div className="hover-lift md:col-span-3 bg-surface border border-subtle rounded-3xl p-6 shadow-xs hover:shadow-md flex flex-col justify-between gap-5 hover:border-brand/60">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="w-10 h-10 rounded-xl bg-brand-soft text-brand-ink border border-brand-border flex items-center justify-center">
@@ -74,7 +74,7 @@ export function BentoCapabilities() {
           </div>
 
           {/* Card 2: Time-Budgeted Guardrails */}
-          <div className="md:col-span-3 bg-surface border border-subtle rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-5 hover:border-progress/60 transition-colors">
+          <div className="hover-lift md:col-span-3 bg-surface border border-subtle rounded-3xl p-6 shadow-xs hover:shadow-md flex flex-col justify-between gap-5 hover:border-progress/60">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="w-10 h-10 rounded-xl bg-progress-soft text-progress-ink border border-progress-border flex items-center justify-center">
@@ -110,7 +110,7 @@ export function BentoCapabilities() {
           </div>
 
           {/* Card 3: Adjust My Plan */}
-          <div className="md:col-span-2 bg-brand-soft/55 border border-brand-border rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-4">
+          <div className="hover-lift md:col-span-2 bg-brand-soft/55 border border-brand-border rounded-3xl p-6 shadow-xs hover:shadow-md flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <div className="w-10 h-10 rounded-xl bg-surface text-brand border border-brand-border flex items-center justify-center">
                 <SlidersHorizontal className="w-5 h-5" />
@@ -140,7 +140,7 @@ export function BentoCapabilities() {
           </div>
 
           {/* Card 4: Verified Docs + Custom Transparency */}
-          <div className="md:col-span-4 bg-surface border border-subtle rounded-3xl p-6 shadow-xs flex flex-col justify-between gap-4 hover:border-ink/40 transition-colors">
+          <div className="hover-lift md:col-span-4 bg-surface border border-subtle rounded-3xl p-6 shadow-xs hover:shadow-md flex flex-col justify-between gap-4 hover:border-ink/40">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <div className="w-10 h-10 rounded-xl bg-muted text-ink border border-subtle flex items-center justify-center">

@@ -57,7 +57,10 @@ const CURATED_ROLES = [
 
 export function HowItWorks() {
   return (
-    <section className="bg-surface border-t border-subtle py-16 sm:py-20">
+    <section
+      id="how-it-works"
+      className="bg-surface border-t border-subtle py-16 sm:py-20 scroll-mt-20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-canvas border border-subtle text-xs font-bold text-ink-2 mb-1">

@@ -31,6 +31,7 @@ import { LandingFooter } from "@/components/LandingFooter";
 import { ResumeBanner } from "@/components/ResumeBanner";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { FloatingAICompanion } from "@/components/FloatingAICompanion";
+import { ScrollToTopButton } from "@/components/ScrollToTopButton";
 import { DEMO_PERSONAS, getProfileRoleLabel } from "@/data/roles";
 
 // Upgraded to v4 to avoid stale v3 shape (view field added)
@@ -268,6 +269,13 @@ export default function Home() {
   function handleGoHome() {
     updateWorkspace({ view: "landing" });
     window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleGoAbout() {
+    updateWorkspace({ view: "landing" });
+    setTimeout(() => {
+      document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
   }
 
   function handleStartPlan() {
@@ -617,11 +625,18 @@ export default function Home() {
           />
         )}
 
-        {/* Sleek landing navbar with Theme Switcher + About link */}
+        {/* Rich Landing Navbar: Section links + About near Start + Theme Dropdown */}
         <header className="sticky top-0 z-40 bg-header backdrop-blur-md border-b border-subtle">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="order-1 flex items-center gap-2.5 shrink-0">
-              <div className="w-9 h-9 rounded-xl bg-canvas border border-subtle p-1.5 flex items-center justify-center">
+            <a
+              href="#"
+              onClick={(e) => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="order-1 flex items-center gap-2.5 shrink-0 group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-canvas border border-subtle group-hover:border-brand transition-colors p-1.5 flex items-center justify-center">
                 <Image
                   src="/brand/logo-mark.svg"
                   alt="Let's See logo"
@@ -630,32 +645,54 @@ export default function Home() {
                 />
               </div>
               <div>
-                <div className="text-base font-extrabold tracking-tight text-ink leading-tight">
+                <div className="text-sm sm:text-base font-extrabold tracking-tight text-ink leading-tight">
                   Let&apos;s See
                 </div>
-                <div className="text-[11px] font-semibold text-brand leading-tight">
+                <div className="hidden sm:block text-[11px] font-semibold text-brand leading-tight">
                   What will you do next?
                 </div>
               </div>
-            </div>
+            </a>
 
-            <div className="order-3 md:order-2 w-full md:w-auto flex items-center justify-between md:justify-center gap-3">
+            {/* Section Navigation Links */}
+            <nav
+              aria-label="Landing page sections"
+              className="order-3 lg:order-2 w-full lg:w-auto flex items-center justify-start lg:justify-center gap-1 sm:gap-1.5 overflow-x-auto border-t border-soft lg:border-t-0 pt-2 lg:pt-0"
+            >
+              {[
+                { label: "How It Works", href: "#how-it-works" },
+                { label: "Features", href: "#features" },
+                { label: "Tracks & Quiz", href: "#tracks" },
+                { label: "FAQ", href: "#faq" },
+              ].map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="text-xs sm:text-sm font-bold text-ink-2 hover:text-ink px-2.5 py-1.5 rounded-lg hover:bg-muted transition-colors whitespace-nowrap"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            {/* Right Cluster: Theme Dropdown + About right beside Start button */}
+            <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
               <ThemeSwitcher compact />
               <a
                 href="#about"
-                className="text-xs sm:text-sm font-bold text-ink-2 hover:text-ink transition-colors px-2 py-1 rounded-lg hover:bg-muted"
+                className="text-xs sm:text-sm font-bold text-ink-2 hover:text-ink border border-subtle hover:border-brand bg-surface px-2.5 sm:px-3 py-1.5 rounded-xl transition-colors"
               >
                 About
               </a>
+              <button
+                type="button"
+                onClick={handleStartPlan}
+                className="inline-flex items-center gap-1 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs sm:text-sm font-extrabold transition-all shadow-xs hover:shadow-sm cursor-pointer shrink-0"
+              >
+                <span className="sm:hidden">Start →</span>
+                <span className="hidden sm:inline">Start My Plan →</span>
+              </button>
             </div>
-
-            <button
-              type="button"
-              onClick={handleStartPlan}
-              className="order-2 md:order-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand hover:bg-brand-hover text-on-brand text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0"
-            >
-              Start My Plan →
-            </button>
           </div>
         </header>
 
@@ -674,6 +711,7 @@ export default function Home() {
         </main>
 
         <LandingFooter />
+        <ScrollToTopButton />
         {companionWidget}
       </div>
     );
@@ -687,6 +725,7 @@ export default function Home() {
         unlockedStage={unlockedStage}
         onSelectStage={handleSelectStage}
         onGoHome={handleGoHome}
+        onGoAbout={handleGoAbout}
         activePersonaId={activePersonaId}
         onLoadPersona={handleLoadPersona}
         onExportJson={handleExportJson}
@@ -696,48 +735,54 @@ export default function Home() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {!isProfileCollapsed ? (
-          <OnboardingForm
-            profile={profile}
-            activePersonaId={activePersonaId}
-            onChange={handleProfileChange}
-            onLoadPersona={handleLoadPersona}
-            onSubmit={handleSubmitOnboarding}
-          />
+          <div className="animate-fade-up">
+            <OnboardingForm
+              profile={profile}
+              activePersonaId={activePersonaId}
+              onChange={handleProfileChange}
+              onLoadPersona={handleLoadPersona}
+              onSubmit={handleSubmitOnboarding}
+            />
+          </div>
         ) : (
-          <>
+          <div className="animate-fade-up space-y-8">
             <ProfilePill profile={profile} onEdit={handleExpandProfile} />
 
             <div ref={stageSectionRef} className="space-y-8">
               {/* Step 2: Career Explorer when "Not sure" */}
               {profile.targetRoleMode === "not-sure" && (
-                <CareerExplorer
-                  loading={exploreLoading}
-                  data={exploreData}
-                  error={exploreError}
-                  hoursPerWeek={profile.hoursPerWeek}
-                  onRetry={() => void runCareerExplore(profile)}
-                  onSelectRole={handleSelectExploredRole}
-                />
+                <div className="animate-fade-up">
+                  <CareerExplorer
+                    loading={exploreLoading}
+                    data={exploreData}
+                    error={exploreError}
+                    hoursPerWeek={profile.hoursPerWeek}
+                    onRetry={() => void runCareerExplore(profile)}
+                    onSelectRole={handleSelectExploredRole}
+                  />
+                </div>
               )}
 
               {/* Step 3: Micro-Diagnostic Quiz for curated role */}
               {profile.targetRoleMode === "curated" &&
                 profile.targetRoleId &&
                 !showPlanSections && (
-                  <MicroQuiz
-                    key={profile.targetRoleId}
-                    roleId={profile.targetRoleId}
-                    selfSkills={profile.skills}
-                    existingCalibration={calibration}
-                    onCompleteCalibration={handleCompleteCalibration}
-                    onProceedToAnalysis={handleProceedToAnalysis}
-                  />
+                  <div className="animate-fade-up">
+                    <MicroQuiz
+                      key={profile.targetRoleId}
+                      roleId={profile.targetRoleId}
+                      selfSkills={profile.skills}
+                      existingCalibration={calibration}
+                      onCompleteCalibration={handleCompleteCalibration}
+                      onProceedToAnalysis={handleProceedToAnalysis}
+                    />
+                  </div>
                 )}
 
               {/* Stage 2 (Skill Gap & Readiness) + Stage 3 (Roadmap, Projects, Progress, Adjust) */}
               {showPlanSections && (
                 <>
-                  <div ref={gapSectionRef} className="scroll-mt-24">
+                  <div ref={gapSectionRef} className="scroll-mt-24 animate-fade-up">
                     <SkillGapView
                       loading={planLoading}
                       plan={plan}
@@ -752,7 +797,7 @@ export default function Home() {
                   </div>
 
                   {plan && !planLoading && (
-                    <div ref={roadmapSectionRef} className="scroll-mt-24">
+                    <div ref={roadmapSectionRef} className="scroll-mt-24 animate-fade-up">
                       <RoadmapWorkspace
                         profile={profile}
                         plan={plan}
@@ -767,7 +812,7 @@ export default function Home() {
                 </>
               )}
             </div>
-          </>
+          </div>
         )}
       </main>
       {companionWidget}

@@ -44,7 +44,7 @@ export function CuratedTracksPreview({
   return (
     <section
       id="tracks"
-      className="bg-surface border-t border-subtle py-16 sm:py-20"
+      className="bg-surface border-t border-subtle py-16 sm:py-20 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -99,7 +99,10 @@ export function CuratedTracksPreview({
         </div>
 
         {/* Split Track Blueprint + Interactive Live Q1 Sampler */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div
+          key={activeRole}
+          className="animate-fade-up grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+        >
           {/* Left: Curated Role Overview & Starter Project */}
           <div className="lg:col-span-5 bg-canvas border border-subtle rounded-3xl p-6 space-y-5">
             <div>
@@ -222,7 +225,7 @@ export function CuratedTracksPreview({
 
             {hasAnswered ? (
               <div
-                className={`rounded-2xl border p-4 space-y-2 ${
+                className={`animate-fade-up rounded-2xl border p-4 space-y-2 ${
                   isCorrect
                     ? "bg-progress-soft/75 border-progress-border"
                     : "bg-brand-soft/75 border-brand-border"

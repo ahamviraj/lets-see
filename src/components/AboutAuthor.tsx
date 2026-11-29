@@ -45,7 +45,7 @@ export function AboutAuthor() {
         </div>
 
         {/* 3-Layer Structured Profile Card */}
-        <div className="bg-surface border border-subtle rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="hover-lift bg-surface border border-subtle rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md space-y-6">
           {/* Layer 1: Header (GitHub Avatar + Identity + Solo Builder Badge) */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
