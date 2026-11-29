@@ -13,10 +13,17 @@
 | **Name** | **Let's See** |
 | **Tagline** | *"What will you do next?"* |
 | **Stack & Hosting** | Next.js (App Router + Tailwind CSS) on Vercel |
-| **AI Engine** | Google Gemini (`gemini-2.5-flash`) via server-side API routes |
+| **AI Engine** | Google Gemini (`gemini-2.5-flash` / verify `gemini-flash-latest` from `AI_STUDIO.txt`) via server-side API routes |
 | **Color Palette** | **Warm Daylight Studio** — Canvas `#FAF8F5`, Cards `#FFFFFF`, Ink `#111827`, Primary Accent `#D97706` (Amber), Secondary/Progress `#0F766E` (Teal) |
 | **Typography** | `Plus Jakarta Sans` (UI & headings) + `JetBrains Mono` (percentages, skill badges, hour budgets) |
 | **Layout** | Single-page progressive reveal with a pinned 3-question stepper at the top:<br>**1. Where do I stand?** → **2. What do I need?** → **3. What do I do next?** |
+
+### Locked UI/UX Interaction Rules (Post-Grill)
+- **Progressive Reveal:** Onboarding collapses into a compact editable Profile Pill on submit, smoothly auto-scrolls to the newly unlocked section, and lets the pinned top stepper jump/expand any completed stage.
+- **Skill Picker:** Role-suggested quick-toggle chips + custom skill input + 3-level segmented buttons (`Beginner` / `Intermediate` / `Advanced`).
+- **Adjust My Plan:** Sticky right-hand card on desktop (with quick presets like *"I missed 2 weeks"*) + slide-over sheet/button on mobile, showing a **"What Changed & Why"** diff card.
+- **AI Loading States:** Warm Daylight skeleton cards paired with a phased status ticker (*"Calibrating quiz..." → "Scoring role gaps..." → "Budgeting weekly hours..."*).
+- **Evaluator Switching:** 3 hero persona pills on Step 1 **plus** a persistent **Demo Personas** switcher in the top navbar for 1-click switching from any stage.
 
 ---
 
