@@ -58,7 +58,7 @@
 - [x] Build `AuthModal.tsx` (Email/Password Sign In & Sign Up + frictionless `"Continue as Guest"` bypass)
 - [x] Build `UserDashboard.tsx` (Personalized Welcome card, Live Readiness ring, Task/Hours KPIs, Tomorrow's Focus, Skill Snapshot, Cloud Sync status)
 - [x] Wire Dashboard tab + Sign-In account pill into `Navbar.tsx` and `page.tsx` with debounced cloud auto-sync
-- [ ] **Manual Setup (Viraj):** Paste `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` + Vercel Env Vars and run `supabase/schema.sql` in Supabase SQL Editor
+- [x] **Manual Setup (Viraj):** Paste `NEXT_PUBLIC_SUPABASE_URL` & `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local` + Vercel Env Vars and run `supabase/schema.sql` in Supabase SQL Editor
 
 ---
 
