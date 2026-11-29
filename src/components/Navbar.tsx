@@ -10,6 +10,7 @@ interface NavbarProps {
   activeStage: JourneyStage;
   unlockedStage: JourneyStage;
   onSelectStage: (stage: JourneyStage) => void;
+  onGoHome: () => void;
   activePersonaId: string | null;
   onLoadPersona: (persona: DemoPersona) => void;
   onExportJson: () => void;
@@ -27,6 +28,7 @@ export function Navbar({
   activeStage,
   unlockedStage,
   onSelectStage,
+  onGoHome,
   activePersonaId,
   onLoadPersona,
   onExportJson,
@@ -52,7 +54,7 @@ export function Navbar({
         {/* Brand Lockup */}
         <button
           type="button"
-          onClick={() => onSelectStage(1)}
+          onClick={onGoHome}
           className="flex items-center gap-2.5 sm:gap-3 text-left group cursor-pointer shrink-0"
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3] p-1.5 flex items-center justify-center shrink-0 group-hover:border-[#D97706] transition-colors">

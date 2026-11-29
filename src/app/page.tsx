@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import type {
   AdjustPlanResponse,
   CareerPlanResponse,
@@ -18,8 +19,14 @@ import { CareerExplorer } from "@/components/CareerExplorer";
 import { MicroQuiz } from "@/components/MicroQuiz";
 import { SkillGapView } from "@/components/SkillGapView";
 import { RoadmapWorkspace } from "@/components/RoadmapWorkspace";
+import { LandingHero } from "@/components/LandingHero";
+import { HowItWorks } from "@/components/HowItWorks";
+import { LandingFooter } from "@/components/LandingFooter";
+import { ResumeBanner } from "@/components/ResumeBanner";
+import { getProfileRoleLabel } from "@/data/roles";
 
-const STORAGE_KEY = "lets-see:workspace:v3";
+// Upgraded to v4 to avoid stale v3 shape (view field added)
+const STORAGE_KEY = "lets-see:workspace:v4";
 const WORKSPACE_EVENT = "lets-see:workspace-change";
 
 const DEFAULT_PROFILE: StudentProfile = {
@@ -34,7 +41,10 @@ const DEFAULT_PROFILE: StudentProfile = {
   customRole: "",
 };
 
+type ViewMode = "landing" | "workspace";
+
 interface PersistedWorkspace {
+  view: ViewMode;
   profile: StudentProfile;
   isProfileCollapsed: boolean;
   activePersonaId: string | null;
@@ -49,6 +59,7 @@ interface PersistedWorkspace {
 }
 
 const DEFAULT_WORKSPACE: PersistedWorkspace = {
+  view: "landing",
   profile: DEFAULT_PROFILE,
   isProfileCollapsed: false,
   activePersonaId: null,
@@ -78,6 +89,7 @@ function getWorkspaceSnapshot(): PersistedWorkspace {
     const parsed = JSON.parse(raw) as Partial<PersistedWorkspace>;
     cachedRaw = raw;
     cachedParsed = {
+      view: parsed.view ?? "landing",
       profile: parsed.profile ?? DEFAULT_PROFILE,
       isProfileCollapsed: parsed.isProfileCollapsed ?? false,
       activePersonaId: parsed.activePersonaId ?? null,
@@ -141,6 +153,7 @@ export default function Home() {
   const roadmapSectionRef = useRef<HTMLDivElement>(null);
 
   const {
+    view,
     profile,
     isProfileCollapsed,
     activePersonaId,
@@ -153,6 +166,14 @@ export default function Home() {
     lastAdjustment,
     showPlanSections,
   } = workspace;
+
+  // True if the user has a meaningful saved plan or profile
+  const hasSavedData = Boolean(
+    plan || (profile.education.trim() && isProfileCollapsed)
+  );
+
+  // The role label for the resume banner
+  const savedRoleTitle = getProfileRoleLabel(profile);
 
   function updateWorkspace(patch: Partial<PersistedWorkspace>) {
     writeWorkspace({ ...workspace, ...patch });
@@ -234,6 +255,41 @@ export default function Home() {
     }
   }
 
+  // ── View transitions ──
+
+  function handleGoHome() {
+    updateWorkspace({ view: "landing" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function handleStartPlan() {
+    updateWorkspace({ view: "workspace" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function handleResumePlan() {
+    updateWorkspace({ view: "workspace" });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function handleStartFresh() {
+    setExploreLoading(false);
+    setExploreError(null);
+    setPlanLoading(false);
+    setPlanError(null);
+    cachedRaw = null;
+    cachedParsed = DEFAULT_WORKSPACE;
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.dispatchEvent(new Event(WORKSPACE_EVENT));
+    } catch {
+      // ignore
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // ── Profile & Workspace handlers ──
+
   function handleProfileChange(next: StudentProfile) {
     updateWorkspace({ profile: next, activePersonaId: null });
   }
@@ -244,6 +300,7 @@ export default function Home() {
     setPlanError(null);
     setPlanLoading(false);
     writeWorkspace({
+      view: "workspace",
       profile: persona.profile,
       activePersonaId: persona.id,
       isProfileCollapsed: false,
@@ -256,6 +313,7 @@ export default function Home() {
       lastAdjustment: null,
       showPlanSections: false,
     });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   function handleSubmitOnboarding(submitted: StudentProfile) {
@@ -447,12 +505,64 @@ export default function Home() {
       )
     : 0;
 
+  // ── LANDING VIEW ──
+  if (view === "landing") {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
+        {/* Resume banner — shown only when there's saved data */}
+        {hasSavedData && (
+          <ResumeBanner
+            roleTitle={savedRoleTitle}
+            onResume={handleResumePlan}
+            onStartFresh={handleStartFresh}
+          />
+        )}
+
+        {/* Minimal landing navbar */}
+        <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#E5DFD3]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#FAF8F5] border border-[#E5DFD3] p-1.5 flex items-center justify-center">
+                <Image src="/brand/logo-mark.svg" alt="Let's See logo" width={22} height={22} />
+              </div>
+              <div>
+                <div className="text-base font-extrabold tracking-tight text-[#111827] leading-tight">
+                  Let&apos;s See
+                </div>
+                <div className="text-[11px] font-semibold text-[#D97706] leading-tight">
+                  What will you do next?
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleStartPlan}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-sm font-bold transition-colors cursor-pointer"
+            >
+              Start My Plan →
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1">
+          <LandingHero onStartPlan={handleStartPlan} onLoadPersona={handleLoadPersona} />
+          <HowItWorks />
+        </main>
+
+        <LandingFooter />
+      </div>
+    );
+  }
+
+  // ── WORKSPACE VIEW ──
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
       <Navbar
         activeStage={activeStage}
         unlockedStage={unlockedStage}
         onSelectStage={handleSelectStage}
+        onGoHome={handleGoHome}
         activePersonaId={activePersonaId}
         onLoadPersona={handleLoadPersona}
         onExportJson={handleExportJson}
