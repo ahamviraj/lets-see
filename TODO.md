@@ -64,10 +64,10 @@
 
 ## Phase 3: Mandatory Submission Sprint (`6:00 PM – 8:15 PM IST`)
 
-- [ ] **6:00 PM HARD FEATURE FREEZE** — Stop adding features; switch 100% to docs, screenshots & recording
-- [ ] Capture clean screenshots of updated Landing Page (light + dark theme), Quiz Calibration, Skill Gap, Roadmap + Adjust My Plan, and Floating AI Companion
-- [ ] Replace `[TODO: Add 2-3 screenshots...]` in `README.md` with actual images & captions
-- [ ] Update `README.md` with `/api/companion`, multi-theme UX, and About/Credits info
+- [x] **6:00 PM HARD FEATURE FREEZE** — Stop adding features; switch 100% to docs, screenshots & recording
+- [x] Capture clean screenshots of updated Landing Page (light + dark theme), Quiz Calibration, Skill Gap, Roadmap + Adjust My Plan, and Floating AI Companion
+- [x] Replace `[TODO: Add 2-3 screenshots...]` in `README.md` with actual images & captions
+- [x] Update `README.md` with `/api/companion`, multi-theme UX, and About/Credits info
 - [ ] Do 1 full timed dry-run of the 3–4 min demo script (`PLAN.md` Section 7)
 - [ ] Clear `localStorage` so recording starts clean from frame 1 on the live Vercel URL
 - [ ] Record 3–4 min demo video via Windows 11 Snipping Tool + sync/add voiceover

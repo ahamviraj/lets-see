@@ -2,100 +2,132 @@
   <img src="./public/brand/readme-banner.png" alt="Let's See — What will you do next?" width="100%" />
 </p>
 
-# Let's See — *"What will you do next?"*
+# Let's See — What will you do next?
 
-An AI-Powered Career Development Platform that turns career confusion into a calibrated, time-budgeted, and adaptable learning journey.
+**An honest, time-calibrated AI Career Development Companion** built for students and early-career builders who feel overwhelmed by generic roadmaps.
 
-> **Demo Video (Google Drive):** `[TODO: Add public "Anyone with the link" Google Drive video URL before 8:15 PM]`  
-> **Live App (Vercel):** [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/)
-
----
-
-## The Problem & Our Approach
-
-Students trying to break into tech face three pains:
-1. **Scattered resources** — dozens of open tabs and playlists with no unified path.
-2. **Generic advice** — identical `"do DSA, build projects"` checklists regardless of skill level or time.
-3. **No sense of progress** — months of effort without knowing if you are closer to job-ready.
-
-**Let's See** structures the entire experience around three core questions:
-1. **Where do I stand?** — Onboarding + a 5-question micro-diagnostic quiz that calibrates self-ratings against real performance.
-2. **What do I need?** — Role-grounded skill-gap analysis showing Readiness %, existing/partial/missing skills, and explicit `"why"` reasoning.
-3. **What do I do next?** — A weekly roadmap built strictly around your `hours/week` and timeline, level-matched portfolio projects, live progress tracking, and an **"Adjust My Plan"** adaptive re-planner.
+> **Live Preview (Vercel):** [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/)  
+> **Demo Video (Google Drive):** `[TODO: Add public "Anyone with the link" Google Drive video URL before 8:15 PM]`
 
 ---
 
-## Key Features (Mapped to Hackathon Deliverables)
+## 1. Project Overview & Problem Solved
 
-| Deliverable | How **Let's See** Implements It |
-|---|---|
-| **01. User Onboarding** | Single-page progressive profile form (education, year, interests, skills + self-level, weekly hours, timeline) + **3 one-click Demo Personas** |
-| **02. Career Exploration** | Integrated **"Not sure"** discovery toggle (`/api/explore`) ranking 2–3 matching roles with fit scores and `"why"` explanations |
-| **03. Skill Assessment** | Hybrid **5-question Micro-Diagnostic Quiz** from a curated skill bank that calibrates stated vs. demonstrated skill levels |
-| **04. AI Skill-Gap Analysis** | Structured Readiness %, Have / Partial / Missing skill cards, and a concrete **"Start Tomorrow Morning"** action |
-| **05. Personalised Roadmap** | Weekly blocks respecting exact `hours/week` and target weeks, concrete micro-deliverables, and verified stable resource links |
-| **06. Project Recommendations** | 2–3 level-matched practical projects with step-by-step milestones |
-| **07. Progress Dashboard** | Live task checkboxes updating Readiness % and milestone progress (`localStorage` + JSON Export/Import) |
-| **08. Meaningful AI Integration** | Split structured-JSON Gemini routes + `"Adjust My Plan"` adaptive re-planning + deterministic rule-based fallback |
+Students and early-career developers rarely fail from a lack of free tutorials—they stall because generic, one-size-fits-all roadmaps ignore their **actual skill baseline**, **weekly time constraints**, and **real-life schedule slips**.
+
+**Let's See** replaces vague 6-month checklists with an **honest, mathematically calibrated career workspace**:
+- **Start with Reality:** Students can pick a target role (`AI / ML Engineer`, `Full Stack Developer`, `Data Scientist / Analyst`, or any custom role) or choose **"Not sure — Help me pick"** so Gemini explores 3–4 realistic career paths tailored to their background.
+- **No Inflated Progress:** Readiness is calculated transparently against required skills and verified via a curated **5-question diagnostic micro-quiz** (or AI-generated diagnostic), rather than optimistic self-reporting.
+- **Time-Calibrated Execution:** Every weekly milestone fits strictly inside the student's real weekly hour budget (`hrs/wk × horizon weeks`), with concrete daily/tomorrow actions and portfolio-ready project specs.
+- **Dynamic Re-Planning:** When life happens (e.g., *"I missed 2 weeks"* or *"I only have 4 hrs/week now"*), the AI re-calibrates the remaining roadmap and outputs an explicit **"What Changed & Why"** diff.
 
 ---
 
-## Screenshots
+## 2. Key Features
 
-`[TODO: Add 2-3 screenshots of Onboarding/Quiz, Skill-Gap Cards, and Roadmap + Adjust My Plan]`
-
----
-
-## Tech Stack & AI Services Used
-
-Every AI model, API, framework, and third-party service used in this project:
-- **Framework:** Next.js (App Router), React, TypeScript, Tailwind CSS
-- **AI Model & SDK:** Google Gemini API (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-4-hydrogen` fallback chain) via official `@google/genai` server-side SDK
-- **Hosting:** Vercel (Serverless API Routes)
-- **Persistence:** Browser `localStorage` + JSON Export/Import *(optional Supabase Postgres if enabled at 4:00 PM gate)*
-
----
-
-## How the AI Works
-
-1. **Curated Grounding + Custom Transparency:** Three core roles (**AI/ML Engineer**, **Full Stack Developer**, **Data Scientist / Analyst**) are grounded in curated skill matrices, verified stable resource landing pages, and diagnostic MCQs. Unlisted/custom roles use dynamic Gemini generation and are clearly labelled `"AI-generated plan, not from our curated bank"`.
-2. **Split Structured-JSON Routes:**
-   - `POST /api/explore` — Ranks career paths for undecided students.
-   - `POST /api/plan` — Calibrates quiz accuracy against self-ratings, computes skill gaps, and builds the time-budgeted weekly roadmap + projects.
-   - `POST /api/adjust` — Re-balances remaining weeks when tasks are skipped/completed or weekly hours change.
-3. **Reliability & Caching:** Every AI output includes a human-readable `why` field, is validated against strict JSON schemas, uses profile-hash caching for instant demo persona responses, and falls back deterministically to rule-based role templates if the API is slow or rate-limited.
+- **3-Step Guided Career Flow:**
+  1. **Step 1 — Where do I stand? (Baseline & Quiz):** Capture education stream, current stage, interests, weekly hour budget, horizon, target role (or `"Not Sure"` AI Career Explorer), self-rated skills, and a 5-question Skill Calibration Quiz.
+  2. **Step 2 — What do I need? (Skill Gap & Diagnosis):** Displays computed Readiness %, a plain-language **"Why" Diagnosis**, a **Start Tomorrow Morning** micro-action, and a 3-column breakdown (**Mastered**, **In Progress**, **Missing**).
+  3. **Step 3 — What do I do next? (Adaptive Roadmap):** Weekly milestone cards with resource links, interactive task checkboxes that dynamically update Readiness %, **Portfolio Projects**, and a **Dynamic Adjustment Panel** with `"What Changed & Why"` reasoning.
+- **Scoped Floating AI Career Companion (`Ask Let's See`):** Context-aware floating assistant that reads your current page, persona, readiness %, and roadmap progress to answer questions without generic fluff.
+- **Personalized User Dashboard & Saved Personas:**
+  - Create an account or sign in via **Supabase Auth** (Email + Password) to sync your active workspace, saved personas, and completed milestones across devices (`public.user_workspaces` with Postgres Row-Level Security).
+  - Auto-saves AI-discovered `"Not Sure"` personas and provides a safe **Persona Switch Warning** modal before overwriting an active workspace.
+  - Includes **3 One-Click Evaluator Personas** (`B.Tech 2nd Yr · "Not Sure"`, `Full Stack · Beginner`, `AI/ML · 10 hrs/wk`) for instant exploration, plus **JSON Export**.
+- **5 Curated Color Themes & Adaptive Brand Mark:** Switch seamlessly between **Warm Daylight Studio**, **Midnight Obsidian**, **Executive Slate**, **Botanical Sage**, and **Editorial Rose & Plum**—with automatic logo and semantic token adaptation.
 
 ---
 
-## Local Setup Instructions
+## 3. Screenshots
 
-```bash
-# 1. Clone the repository
-git clone https://github.com/ahamviraj/lets-see.git
-cd lets-see
+### Landing Hero & Live Preview Card (Warm Daylight Studio)
+![Landing Hero](./public/screenshots/01-landing-hero.png)
 
-# 2. Install dependencies
-npm install
+### Interactive Track Sampler & Floating AI Companion (Midnight Obsidian)
+![Interactive Track Sampler & AI Companion](./public/screenshots/02-dark-tracks-companion.png)
 
-# 3. Configure environment variables
-cp .env.example .env.local
-# Add your GEMINI_API_KEY inside .env.local
+### Skill Gap Diagnosis & Readiness Calibration
+![Skill Gap Readiness](./public/screenshots/03-skill-gap-readiness.png)
 
-# 4. Run the development server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+### Adaptive Weekly Roadmap & Dynamic Re-Planning Diff
+![Adaptive Roadmap & Dynamic Adjust](./public/screenshots/04-roadmap-adjust.png)
 
 ---
 
-## Future Scope
+## 4. Tech Stack Used
 
-- Curated skill banks & diagnostics for **Backend/Cloud Engineer** and **Cybersecurity**
-- **Job Description (JD) Scanner** to benchmark a profile directly against live job postings
-- **GitHub & Resume Auto-Import** for automatic skill extraction
-- **AI Role-Specific Mock Interviewer** with rubric feedback
+| Layer | Technologies |
+| --- | --- |
+| **Framework & Language** | Next.js 16 (App Router), React 19, TypeScript |
+| **Styling & UI** | Tailwind CSS v4, custom CSS semantic theme variables (5 themes), `lucide-react` |
+| **AI & Validation** | Google Gemini API via `@google/genai` SDK, `zod` schema validation & structured JSON repair |
+| **Auth & Cloud Persistence** | Supabase Auth (`@supabase/supabase-js`) + Postgres (`public.user_workspaces` with RLS), LocalStorage fallback for guest mode |
+| **Deployment** | Vercel (auto-deployed from `main`) |
 
 ---
 
-*Built for the UnsaidTalks AI-Powered Career Development Hackathon (29 November 2026).*
+## 5. How to Run the Project
+
+### Prerequisites
+- Node.js 20+ and npm
+- A Google Gemini API key ([Google AI Studio](https://aistudio.google.com/))
+- *(Optional)* A Supabase project for cloud auth & cross-device workspace sync
+
+### Local Setup
+
+1. **Clone the repository and install dependencies:**
+   ```bash
+   git clone https://github.com/ahamviraj/lets-see.git
+   cd lets-see
+   npm install
+   ```
+
+2. **Configure environment variables:**
+   Create `.env.local` in the project root (see `.env.example`):
+   ```env
+   GEMINI_API_KEY=your_gemini_api_key_here
+
+   # Optional — enables Supabase Auth & Cloud Sync (guest local mode works without these)
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
+   ```
+
+3. *(Optional)* **Initialize Supabase database & Auth:**
+   - Run the SQL in `supabase/schema.sql` inside your Supabase SQL Editor to create `public.user_workspaces` and its 4 RLS policies.
+   - Enable Email/Password signups in **Supabase Dashboard → Authentication → Providers**.
+
+4. **Run the development server:**
+   ```bash
+   npm run dev
+   ```
+   Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+5. **Production build & lint check:**
+   ```bash
+   npm run lint
+   npm run build
+   npm run start
+   ```
+
+---
+
+## 6. AI Tools Used & Their Contribution
+
+**Let's See** uses the **Google Gemini API (`@google/genai`)** with structured JSON generation, `zod` validation, and an automatic model fallback chain (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-4-hydrogen`) across four dedicated Next.js API routes:
+
+| API Route | AI Contribution |
+| --- | --- |
+| `POST /api/explore` | Powers **"Not sure — Help me pick"**: analyzes the student's stream, stage, interests, and weekly time budget to propose 3–4 realistic career paths with honest pros/cons and fit scores. |
+| `POST /api/plan` | Generates the **Skill Gap Diagnosis** (`"Why"` explanation + `"Start Tomorrow Morning"` action), **time-calibrated weekly milestones**, **curated resources**, and **2 portfolio projects** sized to exact total hours. |
+| `POST /api/adjust` | Handles **Dynamic Re-Planning** when a student misses weeks or changes availability, updating milestones and returning an explicit **"What Changed & Why"** diff. |
+| `POST /api/companion` | Powers the **Floating AI Career Companion (`Ask Let's See`)**, answering contextual questions grounded in the user's current step, skill gaps, and roadmap state. |
+
+*(Deterministic local fallback logic is also built in so core flows remain inspectable even if external AI quotas are exhausted.)*
+
+---
+
+## 7. Demo Link & Live Preview
+
+- **Live Deployed App:** [https://lets-see-ai.vercel.app/](https://lets-see-ai.vercel.app/)
+- **Demo Video (Google Drive):** `[TODO: Add public "Anyone with the link" Google Drive video URL before 8:15 PM]`
+- **GitHub Repository:** [https://github.com/ahamviraj/lets-see](https://github.com/ahamviraj/lets-see)
